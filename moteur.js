@@ -1,15 +1,34 @@
-// moteur.js v10 - Ma Ville 3D
+// moteur.js v26 - Ma Ville 3D
 // Vrai moteur three.js, vertical 1080x1920, lumière soleil chaude,
 // ombres douces, couleurs jouet saturées.
+// v26 : même qualité visible, rendu plus rapide. Carte d'ombres 1024
+// (au lieu de 2048) : les ombres restent douces et lisibles, le calcul
+// est beaucoup plus léger. Options pour le rendu vidéo local :
+// creerMoteur(canvas, { largeur, hauteur, antialias, ombres }) permet de
+// dessiner en résolution interne réduite puis d'agrandir proprement
+// vers 1080x1920 à l'encodage, sans changer le look.
 
 import * as THREE from 'three';
 
-export function creerMoteur(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setSize(1080, 1920, false);
+export function creerMoteur(canvas, options = {}) {
+  const largeur = options.largeur ?? 1080;
+  const hauteur = options.hauteur ?? 1920;
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: options.antialias ?? true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setSize(largeur, hauteur, false);
   renderer.setPixelRatio(1);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = (options.ombres ?? 1024) > 0;
+  // Ombres recalculées 1 image sur 2 : invisible à l'œil (30 fois/s en
+  // vidéo, 30 fois/s aussi sur téléphone 60 i/s), calcul presque divisé.
+  renderer.shadowMap.autoUpdate = false;
+  renderer._mv3d_ombresChaque = options.ombresChaque ?? 2;
+  renderer._mv3d_compteurImages = 0;
+  renderer.shadowMap.type = options.typeOmbres === 'pcf' ? THREE.PCFShadowMap
+    : options.typeOmbres === 'basique' ? THREE.BasicShadowMap
+    : THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -63,14 +82,15 @@ export function creerMoteur(canvas) {
   halo.lookAt(0, 4, 0);
   scene.add(halo, soleilDisque);
 
-  const camera = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 420);
+  const camera = new THREE.PerspectiveCamera(55, largeur / hauteur, 0.1, 420);
   camera.position.set(0, 5.2, 15);
 
   // Soleil chaud + ciel/sol + appoint doux côté caméra
   const soleil = new THREE.DirectionalLight(0xfff1d6, 2.75);
   soleil.position.set(28, 42, 20);
   soleil.castShadow = true;
-  soleil.shadow.mapSize.set(2048, 2048);
+  const tailleOmbres = Math.max(options.ombres ?? 1024, 256);
+  soleil.shadow.mapSize.set(tailleOmbres, tailleOmbres);
   soleil.shadow.camera.left = -46;
   soleil.shadow.camera.right = 46;
   soleil.shadow.camera.top = 46;
@@ -91,5 +111,10 @@ export function creerMoteur(canvas) {
 }
 
 export function rendre(renderer, scene, camera) {
+  const chaque = renderer._mv3d_ombresChaque ?? 1;
+  if (renderer.shadowMap.enabled &&
+      (renderer._mv3d_compteurImages++ % chaque === 0)) {
+    renderer.shadowMap.needsUpdate = true;
+  }
   renderer.render(scene, camera);
 }
