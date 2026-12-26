@@ -39,13 +39,13 @@
 <div id="soustitre"></div>
 
 <script type="module">
-import { creerMoteur, rendre } from './moteur.js?v=16';
+import { creerMoteur, rendre } from './moteur.js?v=18';
 import {
   principal, heros, maire, voisins,
   animerMarche, animerParole, animerIdle, animerPointer, animerDanser,
-} from './personnages.js?v=16';
-import { creerVille } from './ville.js?v=16';
-import { regarderPersonnage } from './camera.js?v=16';
+} from './personnages.js?v=18';
+import { creerVille } from './ville.js?v=18';
+import { regarderPersonnage } from './camera.js?v=18';
 
 const canvas = document.getElementById('ecran');
 const { renderer, scene, camera } = creerMoteur(canvas);
@@ -54,9 +54,11 @@ const ville = creerVille(scene);
 
 // Les 3 personnages principaux, en entier dans le cadre, ville derrière
 const p1 = principal('content'); p1.position.set(0, 0.12, 1.6);
-const p2 = heros('content');     p2.position.set(-3.1, 0.12, -0.9); p2.rotation.y = 0.16;
-const p3 = maire('colere');      p3.position.set(3.1, 0.12, -0.9);  p3.rotation.y = -0.16;
-for (const p of [p1, p2, p3]) p.userData.baseY = 0.12;
+const p2 = heros('content');     p2.position.set(-3.55, 0.12, -1.1); p2.rotation.y = 0.16;
+const p3 = maire('colere');      p3.position.set(3.55, 0.12, -1.1);  p3.rotation.y = -0.16;
+// v18 : tous les personnages agrandis (scale 1,4), proportions inchangées,
+// origine des groupes au sol donc pieds toujours au sol
+for (const p of [p1, p2, p3]) { p.scale.setScalar(1.4); p.userData.baseY = 0.12; }
 scene.add(p1, p2, p3);
 
 // Voisins qui circulent vraiment sur les trottoirs, chacun sa voie
@@ -73,6 +75,7 @@ const trajets = [
 ];
 foule.forEach((v, i) => {
   const t = trajets[i % trajets.length];
+  v.scale.setScalar(1.4);
   v.position.set(t.x, 0.22, t.z);
   v.userData.baseY = 0.22;
   v.userData.trajet = t;
@@ -119,11 +122,11 @@ function boucle() {
     if (n.position.x > 62) n.position.x = -62;
   });
 
-  // Caméra v16 : personnages allongés, grands dans le cadre,
+  // Caméra v18 : principal GRAND, proche de la caméra, visage bien visible,
   // les 3 lisibles sans se cacher, ville derrière
   regarderPersonnage(camera, p1, temps, {
-    distance: 13.8, hauteur: 5.0, vitesseRotation: 0.3,
-    amplitude: 0.1, hauteurRegard: 2.6,
+    distance: 10.7, hauteur: 4.1, vitesseRotation: 0.3,
+    amplitude: 0.08, hauteurRegard: 2.9,
   });
   rendre(renderer, scene, camera);
 
