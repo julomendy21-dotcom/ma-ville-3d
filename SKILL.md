@@ -17,20 +17,21 @@ Projet séparé de Julo : ne jamais le mélanger avec ses autres projets.
 6. La règle toujours visible : panneau, compteur géant,
    chiffre au-dessus de la tête.
 
-## Look obligatoire (niveau v11, références Brookhaven de Julo)
+## Look obligatoire (niveau v13, références Brookhaven de Julo)
 Références de Julo : style et qualité seulement, jamais copier
 les personnages, les vêtements exacts ni les histoires des captures.
-- Vrais blocs carrés : tout est un peu en carré comme sur les
-  références, coins seulement légèrement adoucis, jamais trop ronds.
-- Physique massif Roblox : tête carrée lisible, torse rectangulaire
-  large, bras très épais et carrés avec grosses manches
-  rectangulaires et épaules carrées, grandes mains carrées peau,
-  jambes épaisses carrées. Bras souvent avancés vers la caméra
-  quand le personnage parle ou agit.
+- Proportions avatar Roblox classique : personnage allongé,
+  torse rectangulaire long, jambes longues et épaisses.
+- Bras nettement plus étroits que le torse (environ un tiers de
+  sa largeur), attachés aux épaules, près du corps au repos,
+  manches longues de la couleur du haut, petite main carrée peau
+  seulement au bout. Jamais de bras énormes écartés en permanence.
+- Tête arrondie et douce, coiffure et casquette arrondies qui
+  épousent la tête, jamais de dalle plate sur le dessus.
 - Visage simple et propre : yeux ovales avec reflet, sourcils,
   petit nez, joues rosées. Émotions : neutre, content, peur,
   colère, triste, choqué (`definirEmotion`).
-- Coiffures et casquettes carrées, jamais sur les yeux.
+- Coiffures et casquettes arrondies, jamais sur les yeux.
 - Vêtements détaillés dessinés en canvas : cordons, poche,
   motifs originaux, costume et cravate, badge, tablier, etc.
   Chaque personnage reconnaissable, toujours le même à chaque épisode.

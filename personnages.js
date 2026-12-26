@@ -1,6 +1,9 @@
-// personnages.js v12 - Ma Ville 3D
-// Corps en vrais blocs carrés, mais bras réduits comme les références
-// et tête arrondie et douce (correction demandée par Julo).
+// personnages.js v13 - Ma Ville 3D
+// Proportions avatar Roblox classique (correction de Julo après
+// comparaison avec sa référence) : corps allongé, torse long,
+// bras nettement plus étroits que le torse et près du corps,
+// petite main carrée au bout de la manche, tête arrondie et douce,
+// coiffure/casquette arrondie, jambes longues et épaisses.
 // visages simples et propres, vêtements détaillés dessinés en canvas.
 // Personnages originaux de Julo, jamais copiés des références.
 
@@ -55,6 +58,17 @@ function blocTresArrondi(l, h, p, couleur, rayon = 0.34, rugosite = 0.45) {
 function boule(rayon, couleur, sx = 1, sy = 1, sz = 1, rugosite = 0.55) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(rayon, 24, 18), materiau(couleur, rugosite));
   m.scale.set(sx, sy, sz);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+// Calotte arrondie (coiffure / casquette qui épouse la tête ronde,
+// jamais de dalle plate). theta = jusqu'où elle descend sur la tête.
+function calotte(rayon, couleur, theta = Math.PI * 0.52, rugosite = 0.55) {
+  const geo = new THREE.SphereGeometry(rayon, 28, 18, 0, Math.PI * 2, 0, theta);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color: couleur, roughness: rugosite, metalness: 0, side: THREE.DoubleSide,
+  }));
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
@@ -245,36 +259,33 @@ function textureTorse(type, couleur) {
 
 // ---------- Coiffures / accessoires de tête ----------
 function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
-  const yTete = 0; // groupe centré sur la tête (hauteur 1.18)
+  const yTete = 0; // groupe centré sur la tête arrondie (environ 1.18 de large)
   if (style === 'long') {
-    const dessus = blocTresArrondi(1.44, 0.46, 1.34, cheveux, 0.22); dessus.position.set(0, yTete + 0.52, -0.03);
-    const dos = blocArrondi(1.42, 2.05, 0.36, cheveux, 0.1); dos.position.set(0, yTete - 0.42, -0.55);
-    const coteG = blocArrondi(0.34, 1.55, 1.0, cheveux, 0.08); coteG.position.set(-0.7, yTete - 0.28, 0.02);
-    const coteD = coteG.clone(); coteD.position.x = 0.7;
-    const frange = blocArrondi(1.4, 0.34, 0.5, cheveux, 0.08); frange.position.set(0, yTete + 0.56, 0.42);
-    teteGroupe.add(dessus, dos, coteG, coteD, frange);
+    const dessus = calotte(0.65, cheveux, Math.PI * 0.58); dessus.position.set(0, yTete + 0.04, -0.02); dessus.scale.set(0.96, 0.92, 0.92);
+    const dos = blocTresArrondi(1.16, 1.9, 0.34, cheveux, 0.16); dos.position.set(0, yTete - 0.55, -0.5);
+    const coteG = blocTresArrondi(0.3, 1.35, 0.8, cheveux, 0.14); coteG.position.set(-0.56, yTete - 0.35, 0.02);
+    const coteD = coteG.clone(); coteD.position.x = 0.56;
+    teteGroupe.add(dessus, dos, coteG, coteD);
   } else if (style === 'chignon') {
-    const dessus = blocTresArrondi(1.44, 0.46, 1.34, cheveux, 0.22); dessus.position.set(0, yTete + 0.52, -0.03);
-    const bun = blocArrondi(0.56, 0.52, 0.56, cheveux, 0.12); bun.position.set(0, yTete + 0.9, -0.3);
+    const dessus = calotte(0.65, cheveux, Math.PI * 0.55); dessus.position.set(0, yTete + 0.04, -0.02); dessus.scale.set(0.96, 0.92, 0.92);
+    const bun = boule(0.3, cheveux, 1, 0.92, 1); bun.position.set(0, yTete + 0.66, -0.34);
     teteGroupe.add(dessus, bun);
   } else if (style === 'maire') {
-    // Cheveux gris sur les côtés, dessus dégagé : maire reconnaissable
-    const dessus = blocTresArrondi(1.4, 0.32, 1.08, cheveux, 0.16); dessus.position.set(0, yTete + 0.58, -0.16);
-    const coteG = blocArrondi(0.3, 0.8, 1.12, cheveux, 0.08); coteG.position.set(-0.68, yTete + 0.16, -0.05);
-    const coteD = coteG.clone(); coteD.position.x = 0.68;
-    const dos = blocArrondi(1.4, 0.85, 0.32, cheveux, 0.08); dos.position.set(0, yTete + 0.18, -0.58);
-    teteGroupe.add(dessus, coteG, coteD, dos);
-  } else if (style !== 'aucune') { // court, mèche balayée, jamais sur les yeux
-    const dessus = blocTresArrondi(1.46, 0.5, 1.36, cheveux, 0.24); dessus.position.set(0, yTete + 0.5, -0.04);
-    const meche = blocArrondi(1.42, 0.32, 0.55, cheveux, 0.08); meche.position.set(0.05, yTete + 0.58, 0.42); meche.rotation.z = -0.05;
-    const dos = blocArrondi(1.42, 0.8, 0.32, cheveux, 0.08); dos.position.set(0, yTete + 0.2, -0.58);
-    teteGroupe.add(dessus, meche, dos);
+    // Cheveux gris sur les côtés et derrière, dessus dégagé : maire reconnaissable
+    const coteG = boule(0.42, cheveux, 0.42, 1.05, 1.15); coteG.position.set(-0.56, yTete + 0.02, -0.06);
+    const coteD = coteG.clone(); coteD.position.x = 0.56;
+    const dos = boule(0.58, cheveux, 1.02, 0.85, 0.45); dos.position.set(0, yTete + 0.05, -0.42);
+    teteGroupe.add(coteG, coteD, dos);
+  } else if (style !== 'aucune') { // court, calotte arrondie, jamais sur les yeux
+    const dessus = calotte(0.65, cheveux, Math.PI * 0.52); dessus.position.set(0, yTete + 0.05, -0.03); dessus.scale.set(0.97, 0.94, 0.93); dessus.rotation.x = -0.1;
+    const dos = boule(0.58, cheveux, 1.0, 0.8, 0.42); dos.position.set(0, yTete + 0.08, -0.44);
+    teteGroupe.add(dessus, dos);
   }
 
   if (accessoire === 'casquette') {
-    const dome = blocTresArrondi(1.48, 0.54, 1.38, haut, 0.26); dome.position.set(0, yTete + 0.52, -0.03);
-    const visiere = blocArrondi(1.16, 0.14, 0.78, haut, 0.05); visiere.position.set(0, yTete + 0.4, 0.92); visiere.rotation.x = 0.08;
-    const bouton = blocArrondi(0.24, 0.16, 0.24, 0xffd23f, 0.05); bouton.position.set(0, yTete + 0.84, -0.03);
+    const dome = calotte(0.67, haut, Math.PI * 0.5); dome.position.set(0, yTete + 0.07, -0.02); dome.scale.set(0.98, 0.9, 0.95);
+    const visiere = blocTresArrondi(0.98, 0.13, 0.62, haut, 0.06); visiere.position.set(0, yTete + 0.14, 0.78); visiere.rotation.x = 0.1;
+    const bouton = boule(0.11, 0xffd23f, 1, 0.7, 1); bouton.position.set(0, yTete + 0.68, -0.02);
     // Étoile jaune sur le devant (motif original)
     const etoileTex = textureCanvas(256, 256, (g) => {
       g.clearRect(0, 0, 256, 256); g.fillStyle = '#ffd23f'; g.beginPath();
@@ -289,22 +300,22 @@ function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
       new THREE.PlaneGeometry(0.44, 0.44),
       new THREE.MeshStandardMaterial({ map: etoileTex, transparent: true, roughness: 0.5 })
     );
-    etoile.position.set(0, yTete + 0.54, 0.69); etoile.rotation.x = -0.12;
+    etoile.position.set(0, yTete + 0.34, 0.6); etoile.rotation.x = -0.28;
     teteGroupe.add(dome, visiere, bouton, etoile);
   }
   if (accessoire === 'capuche') {
     // Capuche baissée derrière la tête + col autour du cou
-    const capuche = blocTresArrondi(1.48, 1.35, 0.5, haut, 0.24); capuche.position.set(0, yTete - 0.08, -0.68);
-    const col = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.17, 12, 24), materiau(haut, 0.55));
-    col.rotation.x = Math.PI / 2; col.position.set(0, yTete - 0.62, 0.02);
+    const capuche = boule(0.62, haut, 1.05, 1.15, 0.55); capuche.position.set(0, yTete - 0.12, -0.52);
+    const col = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 12, 24), materiau(haut, 0.55));
+    col.rotation.x = Math.PI / 2; col.position.set(0, yTete - 0.58, 0.02);
     col.castShadow = true;
     teteGroupe.add(capuche, col);
   }
   if (accessoire === 'policier') {
-    const dome = blocTresArrondi(1.48, 0.52, 1.38, 0x0a1e5e, 0.26); dome.position.set(0, yTete + 0.52, -0.03);
-    const visiere = blocArrondi(1.16, 0.13, 0.72, 0x11131c, 0.05); visiere.position.set(0, yTete + 0.4, 0.9); visiere.rotation.x = 0.08;
-    const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.74, 0.2, 24, 1, true), materiau(0xffd23f, 0.45));
-    bande.position.set(0, yTete + 0.36, -0.02); bande.scale.z = 0.96;
+    const dome = calotte(0.67, 0x0a1e5e, Math.PI * 0.5); dome.position.set(0, yTete + 0.07, -0.02); dome.scale.set(0.98, 0.9, 0.95);
+    const visiere = blocTresArrondi(0.98, 0.12, 0.58, 0x11131c, 0.06); visiere.position.set(0, yTete + 0.14, 0.76); visiere.rotation.x = 0.1;
+    const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.65, 0.16, 24, 1, true), materiau(0xffd23f, 0.45));
+    bande.position.set(0, yTete + 0.1, -0.02); bande.scale.z = 0.94;
     teteGroupe.add(dome, visiere, bande);
   }
 }
@@ -319,63 +330,62 @@ export function creerPersonnage(o = {}) {
   } = o;
   const perso = new THREE.Group();
 
-  // Tête arrondie + visage
+  // Tête vraiment arrondie et douce + visage
   const teteGroupe = new THREE.Group();
-  teteGroupe.position.y = 3.54;
-  const tete = blocTresArrondi(1.38, 1.26, 1.26, peau, 0.36, 0.45); // tête arrondie et douce
+  teteGroupe.position.y = 4.68;
+  const tete = blocTresArrondi(1.18, 1.12, 1.08, peau, 0.5, 0.45);
   const visage = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.22, 1.22),
+    new THREE.PlaneGeometry(0.98, 0.98),
     new THREE.MeshStandardMaterial({ map: textureVisage(emotion, peau), transparent: true, roughness: 0.45 })
   );
-  visage.position.z = 0.635;
+  visage.position.set(0, -0.09, 0.53);
   // Oreilles
-  const oreilleG = blocTresArrondi(0.16, 0.36, 0.34, peau, 0.08, 0.45); oreilleG.position.set(-0.69, -0.05, 0);
-  const oreilleD = oreilleG.clone(); oreilleD.position.x = 0.69;
+  const oreilleG = boule(0.16, peau, 0.55, 1, 0.9, 0.45); oreilleG.position.set(-0.58, -0.08, 0);
+  const oreilleD = oreilleG.clone(); oreilleD.position.x = 0.58;
   teteGroupe.add(tete, visage, oreilleG, oreilleD);
   ajouterCoiffure(teteGroupe, coiffure, cheveux, accessoire, haut);
   perso.add(teteGroupe);
 
   // Cou
-  const cou = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.34, 16), materiau(peau, 0.5));
-  cou.position.y = 2.9; cou.castShadow = true;
+  const cou = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.32, 16), materiau(peau, 0.5));
+  cou.position.y = 4.02; cou.castShadow = true;
   perso.add(cou);
 
-  // Torse large mais pas écrasé + détails dessinés
-  const torseMesh = blocArrondi(1.9, 1.6, 1.0, haut, 0.09, 0.52);
-  torseMesh.position.y = 2.12;
+  // Torse rectangulaire LONG + détails dessinés
+  const torseMesh = blocArrondi(1.55, 1.85, 0.85, haut, 0.09, 0.52);
+  torseMesh.position.y = 3.0;
   const details = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.78, 1.5),
+    new THREE.PlaneGeometry(1.45, 1.78),
     new THREE.MeshStandardMaterial({ map: textureTorse(torse, haut), transparent: true, roughness: 0.52 })
   );
-  details.position.set(0, 2.12, 0.515);
+  details.position.set(0, 3.0, 0.44);
   // Ceinture / bas du vêtement
-  const ceinture = blocArrondi(1.92, 0.26, 1.02, bas, 0.06, 0.55);
-  ceinture.position.y = 1.34;
+  const ceinture = blocArrondi(1.57, 0.24, 0.87, bas, 0.06, 0.55);
+  ceinture.position.y = 1.98;
   perso.add(torseMesh, details, ceinture);
 
-  // Bras réduits comme les références : manches modérées, mains raisonnables
+  // Bras comme la référence : environ un tiers de la largeur du torse,
+  // attachés aux épaules, près du corps, petite main carrée au bout
   const creerBras = (cote) => {
     const bras = new THREE.Group();
-    bras.position.set(cote * 1.13, 2.8, 0);
-    // Épaule, manche rectangulaire modérée et main carrée proportionnées au torse
-    const epaule = blocArrondi(0.62, 0.6, 0.72, haut, 0.08, 0.52); epaule.position.set(cote * 0.02, -0.06, 0);
-    const manche = blocArrondi(0.6, 1.08, 0.68, haut, 0.07, 0.52); manche.position.y = -0.64;
-    const main = blocArrondi(0.62, 0.68, 0.68, peau, 0.08, 0.45); main.position.y = -1.5;
-    bras.add(epaule, manche, main);
-    bras.rotation.z = cote * 0.05;
+    bras.position.set(cote * 0.9, 3.8, 0);
+    const manche = blocArrondi(0.42, 1.5, 0.48, haut, 0.07, 0.52); manche.position.y = -0.78;
+    const main = blocArrondi(0.44, 0.42, 0.46, peau, 0.07, 0.45); main.position.y = -1.72;
+    bras.add(manche, main);
+    bras.rotation.z = cote * 0.04;
     return bras;
   };
   const brasG = creerBras(-1), brasD = creerBras(1);
 
-  // Jambes épaisses + chaussures arrondies
+  // Jambes longues et épaisses + chaussures
   const creerJambe = (cote) => {
     const jambe = new THREE.Group();
-    jambe.position.set(cote * 0.48, 1.32, 0);
-    const pantalon = blocArrondi(0.88, 1.18, 0.92, bas, 0.07, 0.55); pantalon.position.y = -0.56;
-    const chaussure = blocArrondi(0.92, 0.32, 1.08, chaussures, 0.07, 0.4);
-    chaussure.position.set(0, -1.18, 0.09);
-    const semelle = blocArrondi(0.94, 0.13, 1.12, 0xffffff, 0.04, 0.5);
-    semelle.position.set(0, -1.3, 0.09);
+    jambe.position.set(cote * 0.39, 1.9, 0);
+    const pantalon = blocArrondi(0.72, 1.56, 0.78, bas, 0.07, 0.55); pantalon.position.y = -0.78;
+    const chaussure = blocArrondi(0.74, 0.3, 0.95, chaussures, 0.07, 0.4);
+    chaussure.position.set(0, -1.68, 0.08);
+    const semelle = blocArrondi(0.76, 0.12, 0.98, 0xffffff, 0.04, 0.5);
+    semelle.position.set(0, -1.82, 0.08);
     jambe.add(pantalon, chaussure, semelle);
     return jambe;
   };
@@ -432,10 +442,10 @@ const baseY = (p) => p.userData.baseY || 0;
 export function animerMarche(perso, temps, vitesse = 7.5) {
   const u = perso.userData;
   const s = Math.sin(temps * vitesse);
-  u.brasG.rotation.x = s * 0.82;
-  u.brasD.rotation.x = -s * 0.82;
-  u.brasG.rotation.z = -0.07 - Math.abs(s) * 0.05;
-  u.brasD.rotation.z = 0.07 + Math.abs(s) * 0.05;
+  u.brasG.rotation.x = s * 0.65;
+  u.brasD.rotation.x = -s * 0.65;
+  u.brasG.rotation.z = -0.04 - Math.abs(s) * 0.03;
+  u.brasD.rotation.z = 0.04 + Math.abs(s) * 0.03;
   u.jambeG.rotation.x = -s * 0.68;
   u.jambeD.rotation.x = s * 0.68;
   perso.position.y = baseY(perso) + Math.abs(Math.cos(temps * vitesse)) * 0.09;
@@ -455,10 +465,10 @@ export function animerParole(perso, temps) {
   u.tete.rotation.x = Math.sin(temps * 4.4) * 0.055;
   u.tete.rotation.y = Math.sin(temps * 1.4) * 0.14;
   // Gestes des mains en parlant
-  u.brasD.rotation.x = -1.0 + Math.sin(temps * 4.4) * 0.36;
-  u.brasD.rotation.z = 0.3 + Math.sin(temps * 2.2) * 0.12;
-  u.brasG.rotation.x = -0.72 + Math.cos(temps * 3.7) * 0.3;
-  u.brasG.rotation.z = -0.28 + Math.cos(temps * 2.0) * 0.1;
+  u.brasD.rotation.x = -0.62 + Math.sin(temps * 4.4) * 0.3;
+  u.brasD.rotation.z = 0.16 + Math.sin(temps * 2.2) * 0.08;
+  u.brasG.rotation.x = -0.45 + Math.cos(temps * 3.7) * 0.26;
+  u.brasG.rotation.z = -0.15 + Math.cos(temps * 2.0) * 0.07;
 }
 
 export function animerIdle(perso, temps) {
@@ -470,7 +480,7 @@ export function animerIdle(perso, temps) {
   perso.rotation.x = 0;
   u.brasG.rotation.x = Math.sin(temps * 1.9) * 0.07;
   u.brasD.rotation.x = -Math.sin(temps * 1.9) * 0.07;
-  u.brasG.rotation.z = -0.07; u.brasD.rotation.z = 0.07;
+  u.brasG.rotation.z = -0.04; u.brasD.rotation.z = 0.04;
   u.jambeG.rotation.x = 0; u.jambeD.rotation.x = 0;
   u.tete.rotation.y = Math.sin(temps * 0.55) * 0.22;
   u.tete.rotation.z = Math.sin(temps * 1.1) * 0.03;
@@ -502,7 +512,7 @@ export function animerSauter(perso, temps) {
   perso.rotation.x = -saut * 0.08;
   perso.rotation.z = 0;
   u.brasG.rotation.x = -2.5 * saut; u.brasD.rotation.x = -2.5 * saut;
-  u.brasG.rotation.z = -0.25 - saut * 0.5; u.brasD.rotation.z = 0.25 + saut * 0.5;
+  u.brasG.rotation.z = -0.12 - saut * 0.45; u.brasD.rotation.z = 0.12 + saut * 0.45;
   u.jambeG.rotation.x = -0.55 * saut; u.jambeD.rotation.x = 0.35 * saut;
   u.tete.rotation.x = -0.14 * saut;
 }
@@ -515,8 +525,8 @@ export function animerDanser(perso, temps) {
   perso.rotation.y = Math.sin(temps * 3.2) * 0.3;
   u.brasG.rotation.x = -2.2 + s * 0.8;
   u.brasD.rotation.x = -2.2 - s * 0.8;
-  u.brasG.rotation.z = -0.55 + c * 0.35;
-  u.brasD.rotation.z = 0.55 - c * 0.35;
+  u.brasG.rotation.z = -0.4 + c * 0.3;
+  u.brasD.rotation.z = 0.4 - c * 0.3;
   u.jambeG.rotation.x = s * 0.45;
   u.jambeD.rotation.x = -s * 0.45;
   u.tete.rotation.z = c * 0.12;
