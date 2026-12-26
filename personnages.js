@@ -1,12 +1,14 @@
-// personnages.js v14 - Ma Ville 3D
+// personnages.js v15 - Ma Ville 3D
 // Proportions avatar Roblox classique (correction de Julo après
 // comparaison avec sa référence) : corps allongé, torse long,
 // bras nettement plus étroits que le torse et près du corps,
 // petite main carrée au bout de la manche, jambes longues et épaisses.
-// v14 (correction « Les visages » de Julo) : tête avatar Roblox classique,
-// face avant presque plate, visage minimal petit au centre (petits yeux
-// noirs, petite bouche, ni joues roses ni nez), coiffure/casquette en
-// dôme arrondi, jamais de dalle plate ni de pointes.
+// v15 (urgence « aliens » de Julo) : la tête extrudée biseautée de la v14
+// éclatait en pointes. Tête = cylindre simple à 48 segments, impossible
+// à éclater, face avant propre, visage minimal petit au centre (petits
+// yeux noirs, petite bouche, ni joues roses ni nez), coiffure/casquette
+// en dôme demi-sphère. INTERDIT pour la tête : extrusion, lathe, profil
+// ou déformation de sommets.
 // Personnages originaux de Julo, jamais copiés des références.
 
 import * as THREE from 'three';
@@ -37,22 +39,24 @@ export function blocArrondi(l, h, p, couleur, rayon = 0.12, rugosite = 0.5) {
   return m;
 }
 
-// Bloc très arrondi (tête douce comme les références, coins largement adoucis).
+// Bloc simple et robuste (cheveux longs, visière) : boîte ordinaire,
+// aucune extrusion biseautée — c'est elle qui éclatait en pointes (v14).
 function blocTresArrondi(l, h, p, couleur, rayon = 0.34, rugosite = 0.45) {
-  const r = Math.min(rayon, l / 2 - 0.01, h / 2 - 0.01, p / 2 - 0.01);
-  const forme = new THREE.Shape();
-  const x = -l / 2 + r, y = -h / 2 + r, w = l - 2 * r, hh = h - 2 * r;
-  forme.moveTo(x + r, y);
-  forme.lineTo(x + w - r, y); forme.quadraticCurveTo(x + w, y, x + w, y + r);
-  forme.lineTo(x + w, y + hh - r); forme.quadraticCurveTo(x + w, y + hh, x + w - r, y + hh);
-  forme.lineTo(x + r, y + hh); forme.quadraticCurveTo(x, y + hh, x, y + hh - r);
-  forme.lineTo(x, y + r); forme.quadraticCurveTo(x, y, x + r, y);
-  const geo = new THREE.ExtrudeGeometry(forme, {
-    depth: Math.max(p - 2 * r, 0.01), bevelEnabled: true,
-    bevelThickness: r, bevelSize: r * 0.92, bevelSegments: 6, curveSegments: 14,
-  });
-  geo.center();
-  const m = new THREE.Mesh(geo, materiau(couleur, rugosite));
+  void rayon;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), materiau(couleur, rugosite));
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+// Tête avatar Roblox classique : cylindre simple à 48 segments,
+// légèrement aplati en profondeur, face avant propre pour le visage.
+// Géométrie de base three.js, impossible à éclater en pointes.
+function teteRoblox(peau) {
+  const m = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.53, 0.53, 0.95, 48, 1, false),
+    materiau(peau, 0.45)
+  );
+  m.scale.set(1, 1, 0.94);
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
@@ -96,9 +100,9 @@ function textureVisage(emotion, peau) {
     g.clearRect(0, 0, 512, 512);
     g.fillStyle = '#1a1a1a';
     // Petits yeux ovales verticaux, rapprochés au centre
-    const ry = emotion === 'choque' || emotion === 'peur' ? 34 : 27;
+    const ry = emotion === 'choque' || emotion === 'peur' ? 40 : 34;
     for (const x of [198, 314]) {
-      g.beginPath(); g.ellipse(x, 228, 15, ry, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(x, 228, 19, ry, 0, 0, Math.PI * 2); g.fill();
     }
     // Sourcils seulement pour les émotions marquées, fins et courts
     if (emotion === 'colere' || emotion === 'peur' || emotion === 'choque' || emotion === 'triste') {
@@ -251,11 +255,13 @@ function textureTorse(type, couleur) {
 // large), jamais de dalle plate, jamais de pointes, jamais sur les yeux.
 function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
   const yTete = 0;
-  const domeCheveux = (theta = Math.PI * 0.47) => {
-    const d = calotte(0.575, cheveux, theta);
-    d.position.set(0, yTete + 0.1, -0.02);
-    d.scale.set(0.97, 0.98, 0.9);
-    d.rotation.x = -0.14; // bord avant relevé, au-dessus des yeux
+  const domeCheveux = (theta = Math.PI * 0.5) => {
+    // Dôme demi-sphère aplati posé sur le dessus du cylindre (v15) :
+    // centre relevé pour coiffer la tête, bord au-dessus des yeux
+    const d = calotte(0.6, cheveux, theta);
+    d.position.set(0, yTete + 0.2, -0.01);
+    d.scale.set(1.0, 0.75, 0.97);
+    d.rotation.x = -0.06; // bord avant légèrement relevé
     return d;
   };
   if (style === 'long') {
@@ -270,7 +276,7 @@ function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
     teteGroupe.add(dessus, bun);
   } else if (style === 'maire') {
     // Cheveux gris sur les côtés et derrière, dessus dégagé propre
-    const coteG = boule(0.36, cheveux, 0.4, 0.95, 1.05); coteG.position.set(-0.5, yTete + 0.0, -0.05);
+    const coteG = boule(0.33, cheveux, 0.32, 0.9, 1.0); coteG.position.set(-0.51, yTete + 0.02, -0.08);
     const coteD = coteG.clone(); coteD.position.x = 0.5;
     const dos = boule(0.52, cheveux, 0.98, 0.78, 0.4); dos.position.set(0, yTete + 0.04, -0.4);
     teteGroupe.add(coteG, coteD, dos);
@@ -280,15 +286,15 @@ function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
 
   if (accessoire === 'casquette' || accessoire === 'policier') {
     const couleurDome = accessoire === 'policier' ? 0x0a1e5e : haut;
-    const dome = calotte(0.59, couleurDome, Math.PI * 0.48);
-    dome.position.set(0, yTete + 0.11, -0.02);
-    dome.scale.set(0.97, 0.96, 0.91);
-    dome.rotation.x = -0.12;
-    const visiere = blocTresArrondi(0.86, 0.11, 0.5, accessoire === 'policier' ? 0x11131c : haut, 0.05);
-    visiere.position.set(0, yTete + 0.12, 0.66); visiere.rotation.x = 0.1;
+    const dome = calotte(0.61, couleurDome, Math.PI * 0.5);
+    dome.position.set(0, yTete + 0.2, -0.01);
+    dome.scale.set(1.0, 0.75, 0.97);
+    dome.rotation.x = -0.06;
+    const visiere = blocTresArrondi(0.82, 0.1, 0.46, accessoire === 'policier' ? 0x11131c : haut, 0.05);
+    visiere.position.set(0, yTete + 0.19, 0.64); visiere.rotation.x = 0.08;
     teteGroupe.add(dome, visiere);
     if (accessoire === 'casquette') {
-      const bouton = boule(0.09, 0xffd23f, 1, 0.7, 1); bouton.position.set(0, yTete + 0.66, -0.04);
+      const bouton = boule(0.09, 0xffd23f, 1, 0.7, 1); bouton.position.set(0, yTete + 0.63, -0.03);
       // Étoile jaune sur le devant (motif original)
       const etoileTex = textureCanvas(256, 256, (g) => {
         g.clearRect(0, 0, 256, 256); g.fillStyle = '#ffd23f'; g.beginPath();
@@ -303,17 +309,17 @@ function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
         new THREE.PlaneGeometry(0.34, 0.34),
         new THREE.MeshStandardMaterial({ map: etoileTex, transparent: true, roughness: 0.5 })
       );
-      etoile.position.set(0, yTete + 0.32, 0.52); etoile.rotation.x = -0.3;
+      etoile.position.set(0, yTete + 0.32, 0.585); etoile.rotation.x = -0.3;
       teteGroupe.add(bouton, etoile);
     } else {
-      const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.57, 0.14, 24, 1, true), materiau(0xffd23f, 0.45));
-      bande.position.set(0, yTete + 0.08, -0.02); bande.scale.z = 0.92;
+      const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.585, 0.595, 0.13, 32, 1, true), materiau(0xffd23f, 0.45));
+      bande.position.set(0, yTete + 0.17, -0.01); bande.scale.z = 0.97;
       teteGroupe.add(bande);
     }
   }
   if (accessoire === 'capuche') {
-    // Capuche baissée derrière la tête, sans anneau autour du cou
-    const capuche = boule(0.55, haut, 1.0, 1.05, 0.5); capuche.position.set(0, yTete - 0.2, -0.5);
+    // Capuche baissée derrière les épaules, loin du visage et du cou
+    const capuche = boule(0.5, haut, 1.05, 0.9, 0.45); capuche.position.set(0, yTete - 0.62, -0.52);
     teteGroupe.add(capuche);
   }
 }
@@ -328,16 +334,16 @@ export function creerPersonnage(o = {}) {
   } = o;
   const perso = new THREE.Group();
 
-  // Tête avatar Roblox classique : forme douce aux coins arrondis,
-  // face avant presque plate, visage minimal posé à plat dessus
+  // Tête avatar Roblox classique : cylindre simple (v15, anti-aliens),
+  // visage minimal posé à plat sur la face avant
   const teteGroupe = new THREE.Group();
   teteGroupe.position.y = 4.56;
-  const tete = blocTresArrondi(1.05, 0.96, 0.96, peau, 0.2, 0.45);
+  const tete = teteRoblox(peau);
   const visage = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.76, 0.76),
+    new THREE.PlaneGeometry(0.8, 0.8),
     new THREE.MeshStandardMaterial({ map: textureVisage(emotion, peau), transparent: true, roughness: 0.45 })
   );
-  visage.position.set(0, -0.04, 0.49);
+  visage.position.set(0, -0.04, 0.505);
   teteGroupe.add(tete, visage);
   ajouterCoiffure(teteGroupe, coiffure, cheveux, accessoire, haut);
   perso.add(teteGroupe);
