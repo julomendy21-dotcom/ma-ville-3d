@@ -1,4 +1,4 @@
-// personnages.js v19 - Ma Ville 3D
+// personnages.js v20 - Ma Ville 3D
 // Physique de l'image de référence, pour TOUS les personnages
 // (code et dimensions donnés par Julo le 2026-12-26, complétés ici).
 // Personnage trapu, hauteur totale 3,00, sol y=0 :
@@ -12,9 +12,13 @@
 // Expressions : 'heros' (principal, sourcils droits, sourire confiant,
 // ce n'est PAS un méchant), 'fache' (maire, sourcils penchés, bouche
 // droite), 'content' (héros bleu et voisins, visages variés).
-// Échelle : scale 1,4 sur le groupe, pour être grand dans l'écran.
-// index.html réapplique setScalar(1.4) : il remplace, il ne multiplie
-// pas, donc pas de double scale.
+// Âges (option age, code de Julo 2026-12-26) : même physique de base,
+// enfant petit grosse tête, jeune grand comme le principal, adulte,
+// vieux plus petit courbé avec canne. Voir le bloc ages en bas de
+// creerPersonnage. index.html réapplique setScalar(1.4) sur le groupe
+// retourné : la taille d'âge est donc portée par un groupe intérieur
+// (corps) à taille/1,4, pour que le total reste exactement la taille
+// d'âge (jeune = 1,4, enfant = 0,85...) sans double scale.
 // Personnages originaux de Julo, jamais copiés des références.
 
 import * as THREE from 'three';
@@ -306,6 +310,8 @@ export function creerPersonnage(o = {}) {
   const expression = normaliserExpression(o.expression ?? o.emotion ?? 'content');
   const taille = o.taille ?? 1;
   const p = new THREE.Group();
+  const corps = new THREE.Group(); // porte la taille d'âge (voir bas)
+  p.add(corps);
 
   // Jambes courtes et épaisses + baskets (groupes pivot hanche
   // pour la marche, dimensions de Julo inchangées)
@@ -320,29 +326,29 @@ export function creerPersonnage(o = {}) {
     return jambe;
   };
   const jambeG = creerJambe(-1), jambeD = creerJambe(1);
-  p.add(jambeG, jambeD);
+  corps.add(jambeG, jambeD);
 
   // Torse très large et épais, plus large que haut
   const torseMesh = blocArrondi(1.45, 1.00, 0.75, haut, 0.09, 0.52);
   torseMesh.position.set(0, 1.40, 0);
-  p.add(torseMesh);
+  corps.add(torseMesh);
   if (o.torse) {
     const details = new THREE.Mesh(
       new THREE.PlaneGeometry(1.38, 0.95),
       new THREE.MeshStandardMaterial({ map: textureTorse(o.torse), transparent: true, roughness: 0.52 })
     );
     details.position.set(0, 1.40, 0.382);
-    p.add(details);
+    corps.add(details);
   } else {
-    if (o.poche) p.add(boite(0.75, 0.38, 0.06, haut, 0, 1.12, 0.40));
+    if (o.poche) corps.add(boite(0.75, 0.38, 0.06, haut, 0, 1.12, 0.40));
     if (o.cordons) for (const s of [-1, 1])
-      p.add(boite(0.07, 0.42, 0.04, 0xffffff, 0.16 * s, 1.62, 0.40));
+      corps.add(boite(0.07, 0.42, 0.04, 0xffffff, 0.16 * s, 1.62, 0.40));
   }
   if (o.cravate) {
-    p.add(boite(0.16, 0.62, 0.05, 0xd81f2a, 0, 1.52, 0.40));
+    corps.add(boite(0.16, 0.62, 0.05, 0xd81f2a, 0, 1.52, 0.40));
   }
   // Capuche dans le dos (code de Julo : 0,85x0,55x0,28, y1,72, z-0,50)
-  if (o.capuche) p.add(boite(0.85, 0.55, 0.28, haut, 0, 1.72, -0.50));
+  if (o.capuche) corps.add(boite(0.85, 0.55, 0.28, haut, 0, 1.72, -0.50));
 
   // Bras très épais et courts, collés au torse, groupes pour animer
   const creerBras = (s) => {
@@ -357,7 +363,7 @@ export function creerPersonnage(o = {}) {
     return b;
   };
   const brasG = creerBras(-1), brasD = creerBras(1);
-  p.add(brasG, brasD);
+  corps.add(brasG, brasD);
 
   // Tête très large, visage seulement devant, peau jamais colorée
   const teteGroupe = new THREE.Group();
@@ -374,12 +380,34 @@ export function creerPersonnage(o = {}) {
   tete.receiveShadow = true;
   teteGroupe.add(tete);
   ajouterCoiffure(teteGroupe, { ...o, cheveux, haut });
-  p.add(teteGroupe);
+  corps.add(teteGroupe);
 
-  p.scale.setScalar(1.4 * taille); // grand dans l'écran, pour TOUS
+  // Âges (code de Julo, juste avant le return) : même physique de
+  // base, seule la taille et la tête changent selon l'âge.
+  const ages = {
+    enfant: { taille: 0.85, tete: 1.15 }, // petit, grosse tete
+    jeune:  { taille: 1.40, tete: 1.00 }, // grand, comme le principal
+    adulte: { taille: 1.35, tete: 0.95 },
+    vieux:  { taille: 1.20, tete: 0.95 }  // plus petit, courbe
+  };
+  const a = ages[o.age ?? 'jeune'];
+  teteGroupe.scale.setScalar(a.tete);
+  // index.html réapplique p.scale.setScalar(1.4) à tous : on met donc
+  // le groupe retourné à 1,4 et le corps intérieur à taille/1,4, le
+  // total vaut exactement a.taille (pas de double scale, principal
+  // jeune toujours grand à 1,4 comme avant).
+  corps.scale.setScalar((a.taille * taille) / 1.4);
+  p.scale.setScalar(1.4);
+  if (o.age === 'vieux') {
+    corps.rotation.x = 0.12; // dos courbe (intérieur : les animations
+    // écrivent p.rotation, la courbure n'est donc pas effacée)
+    corps.position.y = 0.07; // compense la rotation, pieds au sol
+    corps.add(boite(0.07, 1.15, 0.07, 0x775522, 1.05, 0.58, 0.25)); // canne
+  }
   p.userData = {
     brasG, brasD, jambeG, jambeD, tete: teteGroupe, torse: torseMesh,
-    matVisage, peau, emotion: expression, expression, baseY: 0, taille, trapu: true,
+    matVisage, peau, emotion: expression, expression, baseY: 0, taille,
+    age: o.age ?? 'jeune', trapu: true,
   };
   return p;
 }
@@ -389,34 +417,34 @@ export function creerPersonnage(o = {}) {
 // Casquette rouge, hoodie rouge poche + cordons + capuche,
 // pantalon noir, baskets blanches, sourire confiant.
 export const principal = () => creerPersonnage({
-  expression: 'heros', haut: 0xe02020, pantalon: 0x17171c,
+  age: 'jeune', expression: 'heros', haut: 0xe02020, pantalon: 0x17171c,
   baskets: 0xffffff, cheveux: 0xe02020, casquette: true,
   torse: 'hoodie-rouge', capuche: true,
 });
 // Héros bleu : même physique trapu, casquette bleue, étoiles jaunes.
 export const heros = (emotion = 'content') => creerPersonnage({
-  expression: emotion, haut: 0x2266e8, pantalon: 0x173a7d,
+  age: 'jeune', expression: emotion, haut: 0x2266e8, pantalon: 0x173a7d,
   baskets: 0xffd23f, cheveux: 0x1c1410, accessoire: 'casquette',
   torse: 'hoodie-bleu', capuche: true,
 });
 // Maire : même physique trapu, costume noir, cravate rouge,
 // cheveux gris, visage fâché.
 export const maire = (emotion = 'fache') => creerPersonnage({
-  expression: emotion, haut: 0x17171f, pantalon: 0x17171f,
+  age: 'adulte', expression: emotion, haut: 0x17171f, pantalon: 0x17171f,
   baskets: 0x2a1a12, cheveux: 0xb8b8c0, coiffure: 'maire',
   torse: 'costume',
 });
 
 export function voisins() {
   return [
-    creerPersonnage({ haut: 0x8a4dff, pantalon: 0x5a2d99, cheveux: 0xe8e8ee, coiffure: 'chignon', torse: 'fleurs' }), // mamie
-    creerPersonnage({ haut: 0x0a2a8a, pantalon: 0x0a1e5e, accessoire: 'policier', coiffure: 'aucune', torse: 'policier' }), // policier
-    creerPersonnage({ haut: 0xffffff, pantalon: 0x7fc4d8, torse: 'docteur', coiffure: 'long', cheveux: 0x5a3418 }), // docteure
-    creerPersonnage({ haut: 0xff8c1a, pantalon: 0x226644, cheveux: 0x4a2c14 }), // prof
-    creerPersonnage({ haut: 0xff4da6, pantalon: 0xffffff, cheveux: 0x14100e, coiffure: 'long', torse: 'fleurs' }), // fille rose
-    creerPersonnage({ haut: 0x22aa55, pantalon: 0x664422, cheveux: 0xcc7722, coiffure: 'long', torse: 'boulanger' }), // boulangère
-    creerPersonnage({ haut: 0xffcc00, pantalon: 0x333a44, peau: 0x9a6538, torse: 'rayures', taille: 0.8 }), // enfant
-    creerPersonnage({ haut: 0x00b8c8, pantalon: 0x224466, peau: 0x6b4423, cheveux: 0x0c0a08 }), // voisin turquoise
+    creerPersonnage({ age: 'adulte', haut: 0x8a4dff, pantalon: 0x5a2d99, cheveux: 0xe8e8ee, coiffure: 'chignon', torse: 'fleurs' }), // mamie
+    creerPersonnage({ age: 'adulte', haut: 0x0a2a8a, pantalon: 0x0a1e5e, accessoire: 'policier', coiffure: 'aucune', torse: 'policier' }), // policier
+    creerPersonnage({ age: 'adulte', haut: 0xffffff, pantalon: 0x7fc4d8, torse: 'docteur', coiffure: 'long', cheveux: 0x5a3418 }), // docteure
+    creerPersonnage({ age: 'adulte', haut: 0xff8c1a, pantalon: 0x226644, cheveux: 0x4a2c14 }), // prof
+    creerPersonnage({ age: 'jeune', haut: 0xff4da6, pantalon: 0xffffff, cheveux: 0x14100e, coiffure: 'long', torse: 'fleurs' }), // fille rose
+    creerPersonnage({ age: 'adulte', haut: 0x22aa55, pantalon: 0x664422, cheveux: 0xcc7722, coiffure: 'long', torse: 'boulanger' }), // boulangère
+    creerPersonnage({ age: 'enfant', haut: 0xffcc00, pantalon: 0x2266dd, baskets: 0xffffff, cheveux: 0x111111 }), // enfant
+    creerPersonnage({ age: 'vieux', haut: 0x665544, pantalon: 0x333333, baskets: 0x222222, cheveux: 0xdddddd, peau: 0xc98a5e }), // vieux, canne
   ];
 }
 
