@@ -149,6 +149,10 @@ export function creerPersonnage(o = {}) {
     boite(teteGroupe, 1.92, 0.7, 1.84, cc, 0, 0.9, 0);
     if (!o.bonnet) boite(teteGroupe, 1.45, 0.14, 0.7, cc, 0, 0.65, o.casquetteEnvers ? -1.2 : 1.2);
   }
+  if (o.cheveuxCotes) {
+    for (const s of [-1, 1]) boite(c, 0.3, 0.9, 1.6, o.cheveuxCotes, 0.98 * s, 6.55, -0.1);
+    boite(c, 1.87, 0.9, 0.2, o.cheveuxCotes, 0, 6.55, -0.92);
+  }
   if (o.barbe) {
     const cb = cheveux ?? GRIS;
     boite(teteGroupe, 1.7, 0.75, 0.3, cb, 0, -0.8, 0.9);
@@ -166,8 +170,8 @@ export function creerPersonnage(o = {}) {
     boite(c, 0.35, 0.35, 0.06, 0xffd23f, 0.65, 4.8, 0.73);
   }
   if (o.costume) {
-    boite(c, 0.85, 1.6, 0.06, BLANC, 0, 4.75, 0.72);
-    boite(c, 0.28, 1.45, 0.08, 0xc81e1e, 0, 4.7, 0.76);
+    boite(c, 1.1, 1.8, 0.06, 0xffffff, 0, 4.65, 0.73);
+    boite(c, 0.42, 1.65, 0.1, 0xe01b1b, 0, 4.55, 0.8);
   }
   if (o.docteur) {
     boite(c, 0.85, 2.7, 0.06, 0x8fc3ee, 0, 4.15, 0.72);
@@ -199,7 +203,11 @@ export function creerPersonnage(o = {}) {
     boite(c, 0.55, 0.18, 0.18, CHATAIN, -1.82, 2.9, 0.8);
   }
   const tailles = { enfant: 0.95, jeune: 1.4, adulte: 1.4, vieux: 1.35 };
-  p.scale.setScalar(tailles[o.age ?? 'jeune']);
+  // index.html force ensuite scale 1,4 sur les 3 principaux : compensation
+  // interne uniquement si une taille speciale est demandee (maire 1,6),
+  // pour qu'il reste vraiment plus grand a l'ecran.
+  if (o.taille) c.scale.setScalar(0.50 * o.taille / 1.4);
+  p.scale.setScalar(o.taille ?? tailles[o.age ?? 'jeune']);
   p.userData.bras = bras;
   p.userData.jambes = jambes;
   p.userData.brasG = bras[0]; p.userData.brasD = bras[1];
@@ -235,7 +243,7 @@ export const FICHES = {
   // jambes se lisent (rouge sur rouge identique les faisait paraitre courtes).
   principal:{ haut: ROUGE, pantalon: 0xc1271f, peau: CLAIR, casquette: ROUGE, expression: 'heros' },
   docteur:  { age: 'adulte', haut: BLANC, docteur: true, capuche: false },
-  maire:    { age: 'adulte', haut: 0x1a1a1a, peau: MAT, costume: true, capuche: false, chaussures: NOIR },
+  maire: { age: 'adulte', haut: 0x1f2a4d, pantalon: 0x1f2a4d, peau: 0xffc9a0, costume: true, capuche: false, chaussures: 0x151515, cheveuxCotes: 0xffffff, taille: 1.6, expression: 'content' },
   voisine4: { haut: 0xf4606c, pantalon: BLANC, cheveux: 0xf2c14e, cheveuxLongs: true },
   maitre:   { age: 'adulte', haut: 0x8db8ea, pantalon: 0x172255, cheveux: CHATAIN, lunettes: true, capuche: false },
   commercant:{ age: 'adulte', haut: BLANC, pantalon: CHATAIN, peau: MAT, cheveux: CHATAIN, tablier: 0x238c32, capuche: false },
@@ -262,8 +270,9 @@ export const personnages = Object.fromEntries(
 export const principal = () => creerPersonnage(FICHES.principal);
 export const heros = (emotion = 'content') =>
   creerPersonnage({ ...FICHES.heros, expression: normaliserExpression(emotion) });
-export const maire = (emotion = 'fache') =>
-  creerPersonnage({ ...FICHES.maire, expression: normaliserExpression(emotion) });
+// Maire calme : on garde l'expression 'content' de sa fiche
+// (index.html l'appelait encore avec 'colere').
+export const maire = () => creerPersonnage(FICHES.maire);
 
 export const { policier, docteur, vieux, vieille, enfant1, voisine, mechant } = personnages;
 export const enfant = enfant1;
