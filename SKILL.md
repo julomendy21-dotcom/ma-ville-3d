@@ -17,7 +17,7 @@ Projet séparé de Julo : ne jamais le mélanger avec ses autres projets.
 6. La règle toujours visible : panneau, compteur géant,
    chiffre au-dessus de la tête.
 
-## Look obligatoire (niveau v13, références Brookhaven de Julo)
+## Look obligatoire (niveau v14, références Brookhaven de Julo)
 Références de Julo : style et qualité seulement, jamais copier
 les personnages, les vêtements exacts ni les histoires des captures.
 - Proportions avatar Roblox classique : personnage allongé,
@@ -26,12 +26,16 @@ les personnages, les vêtements exacts ni les histoires des captures.
   sa largeur), attachés aux épaules, près du corps au repos,
   manches longues de la couleur du haut, petite main carrée peau
   seulement au bout. Jamais de bras énormes écartés en permanence.
-- Tête arrondie et douce, coiffure et casquette arrondies qui
-  épousent la tête, jamais de dalle plate sur le dessus.
-- Visage simple et propre : yeux ovales avec reflet, sourcils,
-  petit nez, joues rosées. Émotions : neutre, content, peur,
-  colère, triste, choqué (`definirEmotion`).
-- Coiffures et casquettes arrondies, jamais sur les yeux.
+- Tête avatar Roblox classique : forme douce aux coins arrondis,
+  face avant presque plate. Coiffure et casquette en dôme arrondi
+  qui épouse le dessus de la tête, jamais de dalle plate, jamais
+  de pointes, jamais sur les yeux.
+- Visage minimal, petit au centre : deux petits yeux noirs,
+  une petite bouche, sourcils seulement pour colère/peur/triste.
+  Jamais de joues roses, de nez dessiné, de reflets ni de gros
+  sourire (correction « Les visages » de Julo, v14).
+  Émotions : neutre, content, peur, colère, triste, choqué
+  (`definirEmotion`). Pas d'anneau de capuche autour du cou.
 - Vêtements détaillés dessinés en canvas : cordons, poche,
   motifs originaux, costume et cravate, badge, tablier, etc.
   Chaque personnage reconnaissable, toujours le même à chaque épisode.
