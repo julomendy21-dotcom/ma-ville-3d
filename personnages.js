@@ -204,8 +204,7 @@ export function creerPersonnage(o = {}) {
   }
   const tailles = { enfant: 0.95, jeune: 1.4, adulte: 1.4, vieux: 1.35 };
   // index.html force ensuite scale 1,4 sur les 3 principaux : compensation
-  // interne uniquement si une taille speciale est demandee (maire 1,6),
-  // pour qu'il reste vraiment plus grand a l'ecran.
+  // interne uniquement si une taille speciale est demandee.
   if (o.taille) c.scale.setScalar(0.50 * o.taille / 1.4);
   p.scale.setScalar(o.taille ?? tailles[o.age ?? 'jeune']);
   p.userData.bras = bras;
@@ -243,7 +242,7 @@ export const FICHES = {
   // jambes se lisent (rouge sur rouge identique les faisait paraitre courtes).
   principal:{ haut: ROUGE, pantalon: 0xc1271f, peau: CLAIR, casquette: ROUGE, expression: 'heros' },
   docteur:  { age: 'adulte', haut: BLANC, docteur: true, capuche: false },
-  maire: { age: 'adulte', haut: 0x1f2a4d, pantalon: 0x1f2a4d, peau: 0xffc9a0, costume: true, capuche: false, chaussures: 0x151515, cheveuxCotes: 0xffffff, taille: 1.6, expression: 'content' },
+  maire: { age: 'adulte', haut: 0x1f2a4d, pantalon: 0x1f2a4d, peau: 0xffc9a0, costume: true, capuche: false, chaussures: 0x151515, cheveuxCotes: 0xffffff, taille: 1.4, expression: 'content' },
   voisine4: { haut: 0xf4606c, pantalon: BLANC, cheveux: 0xf2c14e, cheveuxLongs: true },
   maitre:   { age: 'adulte', haut: 0x8db8ea, pantalon: 0x172255, cheveux: CHATAIN, lunettes: true, capuche: false },
   commercant:{ age: 'adulte', haut: BLANC, pantalon: CHATAIN, peau: MAT, cheveux: CHATAIN, tablier: 0x238c32, capuche: false },

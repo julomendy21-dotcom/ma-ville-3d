@@ -39,26 +39,30 @@
 <div id="soustitre"></div>
 
 <script type="module">
-import { creerMoteur, rendre } from './moteur.js?v=24';
+import { creerMoteur, rendre } from './moteur.js?v=25';
 import {
   principal, heros, maire, voisins,
   animerMarche, animerParole, animerIdle, animerPointer, animerDanser,
-} from './personnages.js?v=24';
-import { creerVille } from './ville.js?v=24';
-import { regarderPersonnage } from './camera.js?v=24';
+} from './personnages.js?v=25';
+import { creerVille, avancerVoitures } from './ville.js?v=25';
+import { regarderPersonnage } from './camera.js?v=25';
 
 const canvas = document.getElementById('ecran');
 const { renderer, scene, camera } = creerMoteur(canvas);
 
 const ville = creerVille(scene);
 
-// Les 3 personnages principaux, en entier dans le cadre, ville derrière
-const p1 = principal('content'); p1.position.set(0, 0.12, 1.6);
-const p2 = heros('content');     p2.position.set(-3.55, 0.12, -1.1); p2.rotation.y = 0.16;
-const p3 = maire('colere');      p3.position.set(3.55, 0.12, -1.1);  p3.rotation.y = -0.16;
+// Les 3 personnages principaux sur le passage piéton (z = 10), en entier
+// dans le cadre, ville derrière. Les voitures s'arrêtent avant eux.
+const p1 = principal('content'); p1.position.set(0, 0.12, 10);
+const p2 = heros('content');     p2.position.set(-3.65, 0.12, 10); p2.rotation.y = 0.16;
+const p3 = maire('colere');      p3.position.set(3.65, 0.12, 10);  p3.rotation.y = -0.16;
 // v18 : tous les personnages agrandis (scale 1,4), proportions inchangées,
 // origine des groupes au sol donc pieds toujours au sol
-for (const p of [p1, p2, p3]) { p.scale.setScalar(1.4); p.userData.baseY = 0.12; }
+for (const p of [p1, p2, p3]) {
+  p.scale.setScalar(1.4); p.userData.baseY = 0.12;
+  p.userData.rayonCollisionX = 1.85; p.userData.rayonCollisionZ = 1.55; // bras tendu inclus
+}
 scene.add(p1, p2, p3);
 
 // Voisins qui circulent vraiment sur les trottoirs, chacun sa voie
@@ -78,6 +82,7 @@ foule.forEach((v, i) => {
   v.scale.setScalar(1.4);
   v.position.set(t.x, 0.22, t.z);
   v.userData.baseY = 0.22;
+  v.userData.rayonCollisionX = 1.35; v.userData.rayonCollisionZ = 0.65;
   v.userData.trajet = t;
   v.rotation.y = t.dir > 0 ? 0 : Math.PI;
   scene.add(v);
@@ -111,12 +116,9 @@ function boucle() {
     animerMarche(v, temps + i * 1.37, t.vitesse * 3.9);
   });
 
-  // Voitures qui roulent, nuages qui dérivent
-  for (const voiture of ville.userData.voitures) {
-    voiture.position.z += voiture.userData.direction * voiture.userData.vitesse * dt;
-    if (voiture.position.z > 86) voiture.position.z = -86;
-    if (voiture.position.z < -86) voiture.position.z = 86;
-  }
+  // Voitures : elles roulent, mais freinent et s'arrêtent avant les
+  // piétons (passage piéton et trottoirs) et avant la voiture devant.
+  avancerVoitures(ville.userData.voitures, [p1, p2, p3, ...foule], dt);
   ville.userData.nuages.forEach((n, i) => {
     n.position.x += dt * (0.35 + i * 0.05);
     if (n.position.x > 62) n.position.x = -62;

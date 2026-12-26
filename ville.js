@@ -352,6 +352,53 @@ function boucheIncendie(x, z) {
   return g;
 }
 
+// Circulation sûre : une voiture freine puis s'arrête avant tout piéton
+// présent dans sa voie, et avant la voiture qui la précède. Les piétons
+// peuvent porter userData.rayonCollisionX / rayonCollisionZ (demi-largeur
+// et demi-profondeur réelles) ; à défaut, des valeurs prudentes sont utilisées.
+export function avancerVoitures(voitures, pietons, dt) {
+  const demiLongueurVoiture = 2.65; // pare-chocs/plaque inclus
+  const demiLargeurVoiture = 1.45;  // rétroviseurs inclus
+  const margeArret = 0.9;
+
+  for (const voiture of voitures) {
+    const direction = voiture.userData.direction;
+    const vitesseMax = voiture.userData.vitesse;
+    let vitesse = voiture.userData.vitesseActuelle ?? vitesseMax;
+    let ecartLibre = Infinity;
+
+    for (const pieton of pietons) {
+      const rayonX = pieton.userData.rayonCollisionX ?? 1.4;
+      const rayonZ = pieton.userData.rayonCollisionZ ?? 0.75;
+      if (Math.abs(pieton.position.x - voiture.position.x) >= demiLargeurVoiture + rayonX) continue;
+      const devant = direction * (pieton.position.z - voiture.position.z);
+      if (devant <= -rayonZ - demiLongueurVoiture) continue; // déjà derrière
+      ecartLibre = Math.min(ecartLibre, devant - demiLongueurVoiture - rayonZ);
+    }
+
+    for (const autre of voitures) {
+      if (autre === voiture || autre.userData.direction !== direction) continue;
+      if (Math.abs(autre.position.x - voiture.position.x) >= demiLargeurVoiture * 2) continue;
+      const devant = direction * (autre.position.z - voiture.position.z);
+      if (devant <= 0) continue;
+      ecartLibre = Math.min(ecartLibre, devant - demiLongueurVoiture * 2);
+    }
+
+    // Vitesse qui permet toujours de s'arrêter avant l'obstacle.
+    const vitesseSure = ecartLibre === Infinity
+      ? vitesseMax
+      : Math.min(vitesseMax, Math.max(0, (ecartLibre - margeArret) * 1.2));
+    const variationMax = (vitesseSure < vitesse ? 7 : 2.5) * dt;
+    vitesse += Math.max(-variationMax, Math.min(variationMax, vitesseSure - vitesse));
+    vitesse = Math.min(vitesse, vitesseSure);
+    voiture.userData.vitesseActuelle = vitesse;
+
+    voiture.position.z += direction * vitesse * dt;
+    if (voiture.position.z > 86) voiture.position.z = -86;
+    if (voiture.position.z < -86) voiture.position.z = 86;
+  }
+}
+
 export function creerVille(scene) {
   const ville = new THREE.Group();
 
