@@ -4,6 +4,8 @@ Vidéos blocs 3D style Roblox, vertical 9:16, 1080x1920.
 Vrai moteur three.js seulement. Jamais de remplacement plat 2D.
 Si le rendu refuse, réessaie jusqu'à ce que ça marche.
 
+Projet séparé de Julo : ne jamais le mélanger avec ses autres projets.
+
 ## Recherche vérifiée : structure des vidéos qui marchent
 1. Première phrase = la règle impossible de la ville,
    dite comme si c'était normal.
@@ -15,19 +17,42 @@ Si le rendu refuse, réessaie jusqu'à ce que ça marche.
 6. La règle toujours visible : panneau, compteur géant,
    chiffre au-dessus de la tête.
 
-## Look obligatoire
-- Tête carrée, visage imprimé propre : 2 yeux ovales noirs,
-  petit sourire courbé. Émotions : neutre, content, peur,
-  colère, triste, choqué.
-- Cheveux en gros blocs. Chaque personnage reconnaissable
-  par ses vêtements, toujours les mêmes à chaque épisode.
-- Beaucoup de voisins : mamie, policier, docteur, prof,
-  enfant, boulanger. Chacun avec son métier visible.
-- Ville : maisons colorées avec toit, école, mairie,
-  magasins, rue, trottoirs, herbe verte claire, arbres
-  carrés, voitures, foule vivante.
+## Look obligatoire (niveau v10, références Brookhaven de Julo)
+Références de Julo : style et qualité seulement, jamais copier
+les personnages, les vêtements exacts ni les histoires des captures.
+- Blocs aux coins arrondis et doux, jamais de cubes durs.
+- Proportions Roblox équilibrées : tête lisible, torse large
+  mais pas écrasé, bras épais, épaules rondes, grandes mains
+  carrées, jambes épaisses, chaussures arrondies.
+- Visage simple et propre : yeux ovales avec reflet, sourcils,
+  petit nez, joues rosées. Émotions : neutre, content, peur,
+  colère, triste, choqué (`definirEmotion`).
+- Coiffures et casquettes arrondies, jamais sur les yeux.
+- Vêtements détaillés dessinés en canvas : cordons, poche,
+  motifs originaux, costume et cravate, badge, tablier, etc.
+  Chaque personnage reconnaissable, toujours le même à chaque épisode.
+- Beaucoup de voisins : mamie, policier, docteure, prof,
+  enfant, boulangère. Chacun avec son métier visible.
+- Ville : maisons colorées à bardage, façade tournée vers la route,
+  fenêtres à cadre et volets, portes, porches à piliers, toits,
+  cheminées, fenêtre ronde du grenier, école, mairie, magasins,
+  pizza, hôpital, boulangerie avec enseignes lisibles, rue,
+  trottoirs, passage piéton, herbe verte claire, arbres et
+  buissons arrondis, voitures arrondies qui roulent, lampadaires,
+  nuages gonflés, foule qui circule vraiment sur les trottoirs.
 - Même ville qui revient à chaque épisode, comme une série.
-- Lumière soleil forte, couleurs jouet saturées, ombres.
+- Lumière soleil chaude, ciel en dégradé, ombres douces,
+  couleurs jouet saturées, tone mapping propre.
+
+## Mouvements disponibles (personnages.js)
+- `animerMarche` : bras et jambes opposés, rebond, inclinaison.
+- `animerParole` : tête vivante et gestes des mains.
+- `animerIdle` : respiration, regard qui bouge.
+- `animerPointer`, `animerSaluer`, `animerSauter`, `animerDanser`.
+- Pieds au sol, personnages grands et en entier dans le cadre,
+  jamais coupés par les bords, jamais les uns à travers les autres.
+- Caméra qui bouge doucement devant les visages, jamais fixe
+  longtemps, assez reculée pour voir la ville derrière.
 
 ## Méthode obligatoire, dans cet ordre
 1. Propose 5 idées fortes : règle choc, injustice, chiffre,
@@ -35,6 +60,8 @@ Si le rendu refuse, réessaie jusqu'à ce que ça marche.
 2. L'utilisateur choisit un numéro.
 3. Scénario détaillé en paragraphes normaux, lisible.
 4. Validation : Je valide / Je ne valide pas. Rien avant le oui.
+   (Exception : quand Julo autorise explicitement un lot sans
+   validation, comme le lot qualité v10 du 2026-12-26.)
 5. Choix de la voix : voix générée ici, ou texte pour ElevenLabs.
 6. Storyboard : 1 image par plan, vérifiée avant le rendu.
 7. Rendu avec moteur.js, personnages.js, ville.js, camera.js.
@@ -47,8 +74,9 @@ Si le rendu refuse, réessaie jusqu'à ce que ça marche.
 12. Toujours dire : heure de début, heure de fin, temps total.
 
 ## Les 3 personnages principaux
-- Principal : hoodie rouge, capuche, narrateur, une seule voix.
-- Héros : tenue bleue, casquette, il agit, casse la règle, sauve.
+- Principal : hoodie rouge, capuche baissée, narrateur, une seule voix.
+- Héros : tenue bleue, casquette bleue à étoile jaune, il agit,
+  casse la règle, sauve.
 - Maire : costume noir, cravate rouge, cheveux gris,
   il a créé la règle, il cache un secret.
 
@@ -58,3 +86,10 @@ Si le rendu refuse, réessaie jusqu'à ce que ça marche.
 - Personnages grands, pieds au sol, visages vivants.
 - Ville éclairée, textures partout, foule vivante.
 - Ne jamais commencer une vidéo si le look n'est pas validé.
+- Cache téléphone : à CHAQUE modification des fichiers, augmenter
+  le numéro de version des imports dans index.html (ex. ?v=10,
+  puis ?v=11...) et donner à Julo le lien du site avec le même
+  paramètre (ex. .../ma-ville-3d/?v=10), sinon son téléphone
+  garde les anciens fichiers et le visage peut redevenir rouge.
+- Un fichier à la fois et français simple quand Julo guide
+  lui-même ; modifications directes sur GitHub quand il l'autorise.

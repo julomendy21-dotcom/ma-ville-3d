@@ -1,5 +1,6 @@
-// moteur.js - Ma Ville 3D
-// Vrai moteur three.js, vertical 1080x1920
+// moteur.js v10 - Ma Ville 3D
+// Vrai moteur three.js, vertical 1080x1920, lumière soleil chaude,
+// ombres douces, couleurs jouet saturées.
 
 import * as THREE from 'three';
 
@@ -9,27 +10,84 @@ export function creerMoteur(canvas) {
   renderer.setPixelRatio(1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.14;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.Fog(0x87ceeb, 60, 160);
+  scene.fog = new THREE.Fog(0xa8dcf7, 78, 190);
 
-  const camera = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 300);
-  camera.position.set(0, 6, 14);
+  // Ciel en dégradé (dôme shader simple, rapide)
+  const ciel = new THREE.Mesh(
+    new THREE.SphereGeometry(260, 24, 14),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: {
+        haut: { value: new THREE.Color(0x2f9df0) },
+        milieu: { value: new THREE.Color(0x7cccf7) },
+        bas: { value: new THREE.Color(0xd8f3ff) },
+      },
+      vertexShader: `
+        varying vec3 vPos;
+        void main() {
+          vPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform vec3 haut; uniform vec3 milieu; uniform vec3 bas;
+        varying vec3 vPos;
+        void main() {
+          float t = clamp(normalize(vPos).y, -0.12, 1.0);
+          vec3 c = t < 0.22 ? mix(bas, milieu, smoothstep(-0.12, 0.22, t))
+                            : mix(milieu, haut, smoothstep(0.22, 0.85, t));
+          gl_FragColor = vec4(c, 1.0);
+        }`,
+    })
+  );
+  scene.add(ciel);
 
-  const soleil = new THREE.DirectionalLight(0xffffff, 2.4);
-  soleil.position.set(20, 30, 15);
+  // Soleil dessiné dans le ciel (disque lumineux + halo)
+  const soleilDisque = new THREE.Mesh(
+    new THREE.CircleGeometry(11, 36),
+    new THREE.MeshBasicMaterial({ color: 0xfff6c8, fog: false })
+  );
+  soleilDisque.position.set(72, 96, -190);
+  soleilDisque.lookAt(0, 4, 0);
+  const halo = new THREE.Mesh(
+    new THREE.CircleGeometry(20, 36),
+    new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: 0.32, fog: false })
+  );
+  halo.position.copy(soleilDisque.position).multiplyScalar(0.995);
+  halo.lookAt(0, 4, 0);
+  scene.add(halo, soleilDisque);
+
+  const camera = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 420);
+  camera.position.set(0, 5.2, 15);
+
+  // Soleil chaud + ciel/sol + appoint doux côté caméra
+  const soleil = new THREE.DirectionalLight(0xfff1d6, 2.75);
+  soleil.position.set(28, 42, 20);
   soleil.castShadow = true;
   soleil.shadow.mapSize.set(2048, 2048);
-  soleil.shadow.camera.left = -40;
-  soleil.shadow.camera.right = 40;
-  soleil.shadow.camera.top = 40;
-  soleil.shadow.camera.bottom = -40;
+  soleil.shadow.camera.left = -46;
+  soleil.shadow.camera.right = 46;
+  soleil.shadow.camera.top = 46;
+  soleil.shadow.camera.bottom = -46;
+  soleil.shadow.camera.near = 5;
+  soleil.shadow.camera.far = 130;
+  soleil.shadow.bias = -0.0004;
+  soleil.shadow.normalBias = 0.03;
   scene.add(soleil);
+  scene.add(soleil.target);
 
-  scene.add(new THREE.HemisphereLight(0xbfe3ff, 0x8a7a5f, 1.1));
+  scene.add(new THREE.HemisphereLight(0xbfe6ff, 0x8fae6a, 1.05));
+  const appoint = new THREE.DirectionalLight(0xffffff, 0.42);
+  appoint.position.set(-14, 12, 34);
+  scene.add(appoint);
 
-  return { renderer, scene, camera };
+  return { renderer, scene, camera, soleil };
 }
 
 export function rendre(renderer, scene, camera) {

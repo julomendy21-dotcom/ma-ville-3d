@@ -5,21 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ma Ville 3D</title>
 <style>
-  body { margin: 0; background: #000; overflow: hidden; }
+  html, body { margin: 0; padding: 0; background: #79c7f2; overflow: hidden; height: 100%; }
   canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
   #soustitre {
-    position: fixed; bottom: 12%; width: 100%;
-    text-align: center; color: #fff;
-    font-family: Arial, sans-serif; font-weight: 900;
-    font-size: 42px; text-transform: uppercase;
-    text-shadow: 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000;
+    position: fixed; bottom: 11%; left: 0; width: 100%;
+    text-align: center; color: #fff; pointer-events: none;
+    font-family: Arial, Helvetica, sans-serif; font-weight: 900;
+    font-size: clamp(26px, 7.5vw, 54px); text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-shadow: 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000,
+                 0 5px 14px rgba(0,0,0,0.45);
   }
   #compteur {
-    position: fixed; top: 8%; width: 100%;
-    text-align: center; color: #ffe600;
-    font-family: Arial, sans-serif; font-weight: 900;
-    font-size: 90px;
-    text-shadow: 4px 4px 0 #000, -4px 4px 0 #000, 4px -4px 0 #000, -4px -4px 0 #000;
+    position: fixed; top: 6.5%; left: 0; width: 100%;
+    text-align: center; color: #ffe600; pointer-events: none;
+    font-family: Arial, Helvetica, sans-serif; font-weight: 900;
+    font-size: clamp(52px, 15vw, 104px);
+    text-shadow: 4px 4px 0 #000, -4px 4px 0 #000, 4px -4px 0 #000, -4px -4px 0 #000,
+                 0 6px 18px rgba(0,0,0,0.45);
   }
 </style>
 <script type="importmap">
@@ -36,46 +39,97 @@
 <div id="soustitre"></div>
 
 <script type="module">
-import { creerMoteur, rendre } from './moteur.js?v=4';
-import { principal, heros, maire, voisins, animerMarche, animerParole } from './personnages.js?v=4';
-import { creerVille } from './ville.js?v=4';
-import { regarderPersonnage } from './camera.js?v=4';
+import { creerMoteur, rendre } from './moteur.js?v=10';
+import {
+  principal, heros, maire, voisins,
+  animerMarche, animerParole, animerIdle, animerPointer, animerDanser,
+} from './personnages.js?v=10';
+import { creerVille } from './ville.js?v=10';
+import { regarderPersonnage } from './camera.js?v=10';
 
 const canvas = document.getElementById('ecran');
 const { renderer, scene, camera } = creerMoteur(canvas);
 
-creerVille(scene);
+const ville = creerVille(scene);
 
-const p1 = principal('content'); p1.position.set(0, 0, 2);
-const p2 = heros('content');     p2.position.set(-2.6, 0, 0);
-const p3 = maire('colere');      p3.position.set(2.6, 0, 0);
+// Les 3 personnages principaux, en entier dans le cadre, ville derrière
+const p1 = principal('content'); p1.position.set(0, 0.12, 1.7);
+const p2 = heros('content');     p2.position.set(-2.15, 0.12, 0.1); p2.rotation.y = 0.16;
+const p3 = maire('colere');      p3.position.set(2.15, 0.12, 0.1);  p3.rotation.y = -0.16;
+for (const p of [p1, p2, p3]) p.userData.baseY = 0.12;
 scene.add(p1, p2, p3);
 
-// Foule de voisins sur les trottoirs
+// Voisins qui circulent vraiment sur les trottoirs, chacun sa voie
 const foule = voisins();
-const places = [
-  [-6.8, -8], [6.8, -6], [-6.8, 10], [6.8, 12],
-  [-6.8, -20], [6.8, 24], [-6.8, 30], [6.8, -18]
+const trajets = [
+  { x: -7.15, z: -18, dir: 1,  vitesse: 1.9 },
+  { x: 7.15,  z: 14,  dir: -1, vitesse: 1.7 },
+  { x: -6.05, z: 22,  dir: -1, vitesse: 1.55 },
+  { x: 6.05,  z: -30, dir: 1,  vitesse: 2.05 },
+  { x: -7.15, z: 44,  dir: 1,  vitesse: 1.65 },
+  { x: 7.15,  z: -52, dir: -1, vitesse: 1.85 },
+  { x: -6.05, z: -44, dir: -1, vitesse: 2.2 },
+  { x: 6.05,  z: 40,  dir: 1,  vitesse: 1.6 },
 ];
 foule.forEach((v, i) => {
-  v.position.set(places[i][0], 0, places[i][1]);
-  v.rotation.y = places[i][0] < 0 ? Math.PI / 2.4 : -Math.PI / 2.4;
+  const t = trajets[i % trajets.length];
+  v.position.set(t.x, 0.22, t.z);
+  v.userData.baseY = 0.22;
+  v.userData.trajet = t;
+  v.rotation.y = t.dir > 0 ? 0 : Math.PI;
   scene.add(v);
 });
 
 const debut = performance.now();
+let dernier = debut;
+let premierRendu = false;
 
 function boucle() {
   requestAnimationFrame(boucle);
-  const temps = (performance.now() - debut) / 1000;
+  const maintenant = performance.now();
+  const temps = (maintenant - debut) / 1000;
+  const dt = Math.min((maintenant - dernier) / 1000, 0.05);
+  dernier = maintenant;
 
+  // Principal qui raconte, héros qui danse, maire qui pointe du doigt
   animerParole(p1, temps);
-  animerMarche(p2, temps);
-  p2.position.z = Math.sin(temps * 0.5) * 1.6;
-  foule.forEach((v, i) => animerMarche(v, temps + i, 5));
+  animerDanser(p2, temps);
+  p2.rotation.y = 0.16 + Math.sin(temps * 3.2) * 0.3;
+  if (Math.sin(temps * 0.55) > -0.25) animerPointer(p3, temps);
+  else animerIdle(p3, temps);
+  p3.rotation.y = -0.16;
 
-  regarderPersonnage(camera, p1, temps, { distance: 8, hauteur: 3.2, vitesseRotation: 0.18 });
+  // Foule en circulation réelle, sans se traverser (voies séparées)
+  foule.forEach((v, i) => {
+    const t = v.userData.trajet;
+    v.position.z += t.dir * t.vitesse * dt;
+    if (v.position.z > 70) v.position.z = -70;
+    if (v.position.z < -70) v.position.z = 70;
+    animerMarche(v, temps + i * 1.37, t.vitesse * 3.9);
+  });
+
+  // Voitures qui roulent, nuages qui dérivent
+  for (const voiture of ville.userData.voitures) {
+    voiture.position.z += voiture.userData.direction * voiture.userData.vitesse * dt;
+    if (voiture.position.z > 86) voiture.position.z = -86;
+    if (voiture.position.z < -86) voiture.position.z = 86;
+  }
+  ville.userData.nuages.forEach((n, i) => {
+    n.position.x += dt * (0.35 + i * 0.05);
+    if (n.position.x > 62) n.position.x = -62;
+  });
+
+  // Caméra reculée : 3 personnages en entier + ville, balancement doux
+  regarderPersonnage(camera, p1, temps, {
+    distance: 15.6, hauteur: 5.0, vitesseRotation: 0.3,
+    amplitude: 0.18, hauteurRegard: 2.0,
+  });
   rendre(renderer, scene, camera);
+
+  if (!premierRendu) {
+    premierRendu = true;
+    document.body.dataset.pret = 'oui';
+  }
 }
 boucle();
 </script>

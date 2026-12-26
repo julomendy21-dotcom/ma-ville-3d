@@ -1,154 +1,501 @@
-// personnages.js v3.1 - Ma Ville 3D
-// Proportions Roblox, visage corrigé
+// personnages.js v10 - Ma Ville 3D
+// Style blocs doux style Roblox : coins arrondis, grandes mains,
+// visages simples et propres, vêtements détaillés dessinés en canvas.
+// Personnages originaux de Julo, jamais copiés des références.
 
 import * as THREE from 'three';
 
-function bloc(l, h, p, couleur, x, y, z) {
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(l, h, p),
-    new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.55 })
-  );
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
+// ---------- Outils ----------
+
+const materiau = (couleur, rugosite = 0.5) =>
+  new THREE.MeshStandardMaterial({ color: couleur, roughness: rugosite, metalness: 0 });
+
+// Bloc aux coins arrondis (forme arrondie extrudée avec biseau).
+export function blocArrondi(l, h, p, couleur, rayon = 0.12, rugosite = 0.5) {
+  const r = Math.min(rayon, l / 2 - 0.01, h / 2 - 0.01, p / 2 - 0.01);
+  const forme = new THREE.Shape();
+  const x = -l / 2 + r, y = -h / 2 + r, w = l - 2 * r, hh = h - 2 * r;
+  forme.moveTo(x + r, y);
+  forme.lineTo(x + w - r, y); forme.quadraticCurveTo(x + w, y, x + w, y + r);
+  forme.lineTo(x + w, y + hh - r); forme.quadraticCurveTo(x + w, y + hh, x + w - r, y + hh);
+  forme.lineTo(x + r, y + hh); forme.quadraticCurveTo(x, y + hh, x, y + hh - r);
+  forme.lineTo(x, y + r); forme.quadraticCurveTo(x, y, x + r, y);
+  const geo = new THREE.ExtrudeGeometry(forme, {
+    depth: Math.max(p - 2 * r, 0.01), bevelEnabled: true,
+    bevelThickness: r, bevelSize: r * 0.92, bevelSegments: 3, curveSegments: 6,
+  });
+  geo.center();
+  const m = new THREE.Mesh(geo, materiau(couleur, rugosite));
+  m.castShadow = true; m.receiveShadow = true;
   return m;
 }
 
-function visage(emotion, peau) {
+function boule(rayon, couleur, sx = 1, sy = 1, sz = 1, rugosite = 0.55) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(rayon, 24, 18), materiau(couleur, rugosite));
+  m.scale.set(sx, sy, sz);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+
+function textureCanvas(w, h, dessiner) {
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#' + peau.toString(16).padStart(6, '0');
-  g.fillRect(0, 0, 256, 256);
-  g.fillStyle = '#111111';
-  for (const x of [88, 168]) {
-    g.beginPath(); g.ellipse(x, 115, 11, 20, 0, 0, Math.PI * 2); g.fill();
-  }
-  g.strokeStyle = '#111111'; g.lineCap = 'round';
-  if (emotion === 'colere' || emotion === 'peur' || emotion === 'triste') {
-    g.lineWidth = 10; g.beginPath();
-    if (emotion === 'colere') { g.moveTo(62, 66); g.lineTo(110, 88); g.moveTo(194, 66); g.lineTo(146, 88); }
-    if (emotion === 'peur') { g.moveTo(62, 76); g.lineTo(110, 62); g.moveTo(194, 76); g.lineTo(146, 62); }
-    if (emotion === 'triste') { g.moveTo(62, 88); g.lineTo(110, 68); g.moveTo(194, 88); g.lineTo(146, 68); }
-    g.stroke();
-  }
-  g.lineWidth = 11; g.beginPath();
-  if (emotion === 'content' || emotion === 'neutre') g.arc(128, 155, 34, 0.2 * Math.PI, 0.8 * Math.PI);
-  else if (emotion === 'triste') g.arc(128, 208, 30, 1.15 * Math.PI, 1.85 * Math.PI);
-  else if (emotion === 'peur' || emotion === 'choque') { g.ellipse(128, 185, 17, 24, 0, 0, Math.PI * 2); g.fill(); }
-  else if (emotion === 'colere') { g.moveTo(98, 192); g.lineTo(158, 182); }
-  g.stroke();
+  c.width = w; c.height = h;
+  dessiner(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   return t;
 }
 
-export function creerPersonnage(o = {}) {
-  const { peau = 0xf2c79b, haut = 0xe02020, bas = 0x222244,
-          cheveux = 0x2a1a0f, emotion = 'neutre',
-          accessoire = null, coiffure = 'court' } = o;
-  const perso = new THREE.Group();
+// ---------- Visage ----------
+// Plan transparent posé sur la face avant de la tête arrondie.
+function textureVisage(emotion, peau) {
+  return textureCanvas(512, 512, (g) => {
+    g.clearRect(0, 0, 512, 512);
+    // Joues rosées
+    g.fillStyle = 'rgba(255,120,130,0.35)';
+    for (const x of [108, 404]) { g.beginPath(); g.ellipse(x, 322, 42, 26, 0, 0, Math.PI * 2); g.fill(); }
+    // Yeux ovales avec reflet
+    g.fillStyle = '#191919';
+    const yeuxFermes = emotion === 'content' && false;
+    for (const x of [176, 336]) {
+      if (yeuxFermes) {
+        g.strokeStyle = '#191919'; g.lineWidth = 16; g.lineCap = 'round';
+        g.beginPath(); g.arc(x, 238, 34, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+      } else {
+        const ry = emotion === 'choque' || emotion === 'peur' ? 52 : 44;
+        g.beginPath(); g.ellipse(x, 238, 27, ry, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.ellipse(x + 9, 222, 9, 13, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#191919';
+      }
+    }
+    // Sourcils selon l'émotion
+    g.strokeStyle = '#2a1c12'; g.lineWidth = 17; g.lineCap = 'round';
+    g.beginPath();
+    if (emotion === 'colere') { g.moveTo(128, 148); g.lineTo(222, 186); g.moveTo(384, 148); g.lineTo(290, 186); }
+    else if (emotion === 'peur' || emotion === 'choque') { g.moveTo(130, 166); g.lineTo(220, 140); g.moveTo(382, 166); g.lineTo(292, 140); }
+    else if (emotion === 'triste') { g.moveTo(130, 182); g.lineTo(220, 150); g.moveTo(382, 182); g.lineTo(292, 150); }
+    else { g.moveTo(134, 158); g.quadraticCurveTo(176, 142, 218, 156); g.moveTo(294, 156); g.quadraticCurveTo(336, 142, 378, 158); }
+    g.stroke();
+    // Petit nez
+    g.strokeStyle = 'rgba(120,70,40,0.55)'; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(262, 282); g.quadraticCurveTo(250, 302, 264, 308); g.stroke();
+    // Bouche
+    g.strokeStyle = '#191919'; g.lineWidth = 17; g.lineCap = 'round';
+    g.beginPath();
+    if (emotion === 'content') g.arc(256, 322, 62, Math.PI * 0.15, Math.PI * 0.85);
+    else if (emotion === 'neutre') { g.moveTo(216, 356); g.quadraticCurveTo(256, 368, 296, 356); }
+    else if (emotion === 'triste') g.arc(256, 408, 52, Math.PI * 1.18, Math.PI * 1.82);
+    else if (emotion === 'colere') { g.moveTo(212, 366); g.lineTo(300, 352); }
+    else { // peur / choqué : bouche ouverte
+      g.fillStyle = '#7a2a22';
+      g.beginPath(); g.ellipse(256, 366, 34, 46, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#e26a6a';
+      g.beginPath(); g.ellipse(256, 392, 24, 16, 0, 0, Math.PI * 2); g.fill();
+      return;
+    }
+    g.stroke();
+    void peau;
+  });
+}
 
-  const matPeau = new THREE.MeshStandardMaterial({ color: peau, roughness: 0.55 });
-  const matVisage = new THREE.MeshStandardMaterial({ map: visage(emotion, peau), roughness: 0.55 });
-  const tete = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 1.15, 1.15),
-    [matPeau, matPeau, matPeau, matPeau, matVisage, matPeau]
-  );
-  tete.position.y = 3.05; tete.castShadow = true;
-  perso.add(tete);
+// ---------- Détails de vêtements (plan transparent sur le torse) ----------
+function textureTorse(type, couleur) {
+  return textureCanvas(512, 448, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const sombre = 'rgba(0,0,0,0.20)', clair = 'rgba(255,255,255,0.25)';
+    // Ombre douce en bas du vêtement
+    const grad = g.createLinearGradient(0, h * 0.55, 0, h);
+    grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.16)');
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
 
-  if (coiffure === 'long') {
-    perso.add(bloc(1.28, 0.35, 1.28, cheveux, 0, 3.78, 0));
-    perso.add(bloc(1.28, 1.9, 0.35, cheveux, 0, 2.85, -0.5));
-    perso.add(bloc(0.3, 1.5, 0.9, cheveux, -0.63, 2.95, 0.05));
-    perso.add(bloc(0.3, 1.5, 0.9, cheveux, 0.63, 2.95, 0.05));
-  } else if (coiffure === 'chignon') {
-    perso.add(bloc(1.28, 0.35, 1.28, cheveux, 0, 3.78, 0));
-    perso.add(bloc(0.6, 0.55, 0.6, cheveux, 0, 4.1, -0.2));
-  } else {
-    perso.add(bloc(1.28, 0.38, 1.28, cheveux, 0, 3.78, -0.04));
-    perso.add(bloc(1.28, 0.55, 0.28, cheveux, 0, 3.5, -0.52));
+    if (type === 'hoodie-rouge' || type === 'hoodie-bleu') {
+      const cordon = type === 'hoodie-rouge' ? '#ffffff' : '#ffd23f';
+      // Col
+      g.fillStyle = sombre; g.beginPath(); g.ellipse(256, 26, 120, 44, 0, 0, Math.PI); g.fill();
+      // Cordons avec embouts
+      g.strokeStyle = cordon; g.lineWidth = 17; g.lineCap = 'round';
+      for (const x of [206, 306]) {
+        g.beginPath(); g.moveTo(x, 44); g.quadraticCurveTo(x - 6, 118, x, 168); g.stroke();
+        g.fillStyle = cordon; g.beginPath(); g.ellipse(x, 182, 15, 20, 0, 0, Math.PI * 2); g.fill();
+      }
+      // Motif original : petites étoiles (héros) ou rien (principal)
+      if (type === 'hoodie-bleu') {
+        g.fillStyle = 'rgba(255,210,63,0.9)';
+        const etoile = (cx, cy, r) => {
+          g.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+            const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+            i ? g.lineTo(px, py) : g.moveTo(px, py);
+          }
+          g.closePath(); g.fill();
+        };
+        etoile(256, 238, 44); etoile(128, 190, 20); etoile(390, 196, 18); etoile(150, 300, 15); etoile(372, 302, 15);
+      }
+      // Poche kangourou
+      g.fillStyle = sombre;
+      g.beginPath();
+      g.moveTo(146, 448); g.lineTo(176, 330); g.lineTo(336, 330); g.lineTo(366, 448); g.closePath(); g.fill();
+      g.strokeStyle = clair; g.lineWidth = 8;
+      g.beginPath(); g.moveTo(176, 330); g.lineTo(336, 330); g.stroke();
+    } else if (type === 'costume') {
+      // Chemise blanche en V
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.moveTo(176, 0); g.lineTo(336, 0); g.lineTo(256, 300); g.closePath(); g.fill();
+      // Revers du costume
+      g.fillStyle = 'rgba(255,255,255,0.10)';
+      g.beginPath(); g.moveTo(176, 0); g.lineTo(256, 300); g.lineTo(196, 300); g.lineTo(120, 60); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(336, 0); g.lineTo(256, 300); g.lineTo(316, 300); g.lineTo(392, 60); g.closePath(); g.fill();
+      // Cravate rouge
+      g.fillStyle = '#d81f2a';
+      g.beginPath(); g.moveTo(232, 8); g.lineTo(280, 8); g.lineTo(268, 66); g.lineTo(244, 66); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(244, 66); g.lineTo(268, 66); g.lineTo(282, 238); g.lineTo(256, 282); g.lineTo(230, 238); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)';
+      g.beginPath(); g.moveTo(252, 80); g.lineTo(262, 80); g.lineTo(270, 220); g.lineTo(260, 220); g.closePath(); g.fill();
+      // Boutons + pochette
+      g.fillStyle = '#3a3a44';
+      for (const y of [330, 386]) { g.beginPath(); g.arc(256, y, 13, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = '#ffffff'; g.fillRect(392, 168, 52, 20);
+    } else if (type === 'policier') {
+      g.fillStyle = sombre; g.fillRect(0, 300, w, 26);
+      g.fillStyle = '#ffd23f'; g.fillRect(226, 292, 60, 42); // boucle
+      // Badge étoile
+      g.fillStyle = '#ffd23f';
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 22 : 48;
+        const px = 140 + Math.cos(a) * rr, py = 140 + Math.sin(a) * rr;
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.closePath(); g.fill();
+      g.strokeStyle = clair; g.lineWidth = 10;
+      g.beginPath(); g.moveTo(256, 20); g.lineTo(256, 300); g.stroke();
+      g.fillStyle = '#ffffff';
+      for (const y of [80, 150, 220]) { g.beginPath(); g.arc(256, y, 11, 0, Math.PI * 2); g.fill(); }
+    } else if (type === 'docteur') {
+      // Croix rouge
+      g.fillStyle = '#e02040';
+      g.fillRect(226, 96, 60, 168); g.fillRect(172, 150, 168, 60);
+      // Stéthoscope
+      g.strokeStyle = '#33404f'; g.lineWidth = 16; g.lineCap = 'round';
+      g.beginPath(); g.arc(256, 30, 110, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+      g.beginPath(); g.moveTo(356, 96); g.quadraticCurveTo(392, 210, 348, 300); g.stroke();
+      g.fillStyle = '#9fb6c9'; g.beginPath(); g.arc(344, 318, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#33404f'; g.beginPath(); g.arc(344, 318, 15, 0, Math.PI * 2); g.fill();
+    } else if (type === 'boulanger') {
+      // Tablier blanc
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.moveTo(150, 90); g.lineTo(362, 90); g.lineTo(392, 448); g.lineTo(120, 448); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,0.15)'; g.lineWidth = 8; g.stroke();
+      g.strokeStyle = '#e8b04b'; g.lineWidth = 14;
+      g.beginPath(); g.moveTo(196, 90); g.lineTo(226, 10); g.moveTo(316, 90); g.lineTo(286, 10); g.stroke();
+      // Petit pain dessiné
+      g.fillStyle = '#e8a94b';
+      g.beginPath(); g.ellipse(256, 270, 74, 44, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#b97a26'; g.lineWidth = 9;
+      for (const dx of [-38, 0, 38]) { g.beginPath(); g.moveTo(256 + dx - 14, 248); g.lineTo(256 + dx + 14, 272); g.stroke(); }
+    } else if (type === 'rayures') {
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let y = 70; y < h; y += 92) g.fillRect(0, y, w, 34);
+    } else if (type === 'fleurs') {
+      for (const [cx, cy, c] of [[120, 130, '#ffffff'], [256, 210, '#ffe66d'], [392, 130, '#ffffff'], [180, 330, '#ffd1e8'], [340, 336, '#ffffff']]) {
+        g.fillStyle = c;
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 2 / 5;
+          g.beginPath(); g.ellipse(cx + Math.cos(a) * 26, cy + Math.sin(a) * 26, 22, 22, 0, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = '#ff9f1a'; g.beginPath(); g.arc(cx, cy, 15, 0, Math.PI * 2); g.fill();
+      }
+    } else { // boutons simples (prof, mamie, voisins)
+      g.strokeStyle = sombre; g.lineWidth = 10;
+      g.beginPath(); g.moveTo(256, 16); g.lineTo(256, h); g.stroke();
+      g.fillStyle = '#ffffff';
+      for (let y = 86; y < h - 30; y += 82) { g.beginPath(); g.arc(256, y, 14, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = sombre; g.fillRect(70, 300, 96, 74); g.fillRect(346, 300, 96, 74);
+    }
+    void couleur;
+  });
+}
+
+// ---------- Coiffures / accessoires de tête ----------
+function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
+  const yTete = 0; // groupe centré sur la tête (hauteur 1.18)
+  if (style === 'long') {
+    const dessus = boule(0.72, cheveux, 1.02, 0.62, 1.02); dessus.position.set(0, yTete + 0.42, -0.04);
+    const dos = blocArrondi(1.34, 1.95, 0.34, cheveux, 0.16); dos.position.set(0, yTete - 0.42, -0.52);
+    const coteG = blocArrondi(0.3, 1.45, 0.95, cheveux, 0.14); coteG.position.set(-0.66, yTete - 0.28, 0.02);
+    const coteD = coteG.clone(); coteD.position.x = 0.66;
+    const frange = boule(0.66, cheveux, 1.0, 0.42, 0.9); frange.position.set(0, yTete + 0.52, 0.22);
+    teteGroupe.add(dessus, dos, coteG, coteD, frange);
+  } else if (style === 'chignon') {
+    const dessus = boule(0.72, cheveux, 1.02, 0.6, 1.02); dessus.position.set(0, yTete + 0.42, -0.03);
+    const bun = boule(0.34, cheveux); bun.position.set(0, yTete + 0.82, -0.28);
+    teteGroupe.add(dessus, bun);
+  } else if (style === 'maire') {
+    // Cheveux gris sur les côtés, dessus dégagé : maire reconnaissable
+    const dessus = boule(0.7, cheveux, 1.0, 0.4, 1.0); dessus.position.set(0, yTete + 0.5, -0.14);
+    const coteG = blocArrondi(0.26, 0.72, 1.05, cheveux, 0.12); coteG.position.set(-0.64, yTete + 0.16, -0.05);
+    const coteD = coteG.clone(); coteD.position.x = 0.64;
+    const dos = blocArrondi(1.3, 0.8, 0.3, cheveux, 0.14); dos.position.set(0, yTete + 0.18, -0.55);
+    teteGroupe.add(dessus, coteG, coteD, dos);
+  } else if (style !== 'aucune') { // court, mèche balayée, jamais sur les yeux
+    const dessus = boule(0.73, cheveux, 1.03, 0.64, 1.03); dessus.position.set(0, yTete + 0.4, -0.05);
+    const meche = boule(0.6, cheveux, 1.05, 0.36, 0.72); meche.position.set(0.1, yTete + 0.52, 0.3); meche.rotation.z = -0.1;
+    const dos = blocArrondi(1.32, 0.72, 0.3, cheveux, 0.14); dos.position.set(0, yTete + 0.2, -0.54);
+    teteGroupe.add(dessus, meche, dos);
   }
 
-  perso.add(bloc(1.65, 1.45, 0.85, haut, 0, 1.78, 0));
-  perso.add(bloc(1.65, 0.22, 0.87, bas, 0, 1.12, 0));
-
-  const brasG = new THREE.Group(); brasG.position.set(-1.12, 2.42, 0);
-  brasG.add(bloc(0.58, 1.05, 0.58, haut, 0, -0.45, 0));
-  brasG.add(bloc(0.58, 0.45, 0.58, peau, 0, -1.18, 0));
-  const brasD = new THREE.Group(); brasD.position.set(1.12, 2.42, 0);
-  brasD.add(bloc(0.58, 1.05, 0.58, haut, 0, -0.45, 0));
-  brasD.add(bloc(0.58, 0.45, 0.58, peau, 0, -1.18, 0));
-
-  const jambeG = new THREE.Group(); jambeG.position.set(-0.42, 1.02, 0);
-  jambeG.add(bloc(0.72, 0.95, 0.72, bas, 0, -0.45, 0));
-  jambeG.add(bloc(0.74, 0.18, 0.82, 0xffffff, 0, -0.95, 0.05));
-  const jambeD = new THREE.Group(); jambeD.position.set(0.42, 1.02, 0);
-  jambeD.add(bloc(0.72, 0.95, 0.72, bas, 0, -0.45, 0));
-  jambeD.add(bloc(0.74, 0.18, 0.82, 0xffffff, 0, -0.95, 0.05));
-
-  perso.add(brasG, brasD, jambeG, jambeD);
-
-  if (accessoire === 'capuche') {
-    perso.add(bloc(1.35, 1.0, 0.35, haut, 0, 3.15, -0.68));
-    perso.add(bloc(0.85, 0.4, 0.1, 0xb81515, 0, 1.4, 0.46));
-    perso.add(bloc(0.09, 0.5, 0.06, 0xffffff, -0.2, 2.1, 0.46));
-    perso.add(bloc(0.09, 0.5, 0.06, 0xffffff, 0.2, 2.1, 0.46));
-  }
   if (accessoire === 'casquette') {
-    perso.add(bloc(1.3, 0.35, 1.3, 0x1144cc, 0, 3.9, 0));
-    perso.add(bloc(1.0, 0.12, 0.65, 0x1144cc, 0, 3.75, 0.85));
+    const dome = boule(0.74, haut, 1.02, 0.66, 1.02); dome.position.set(0, yTete + 0.44, -0.03);
+    const visiere = blocArrondi(1.05, 0.13, 0.72, haut, 0.06); visiere.position.set(0, yTete + 0.38, 0.82); visiere.rotation.x = 0.1;
+    const bouton = boule(0.13, 0xffd23f); bouton.position.set(0, yTete + 0.9, -0.03);
+    // Étoile jaune sur le devant (motif original)
+    const etoileTex = textureCanvas(256, 256, (g) => {
+      g.clearRect(0, 0, 256, 256); g.fillStyle = '#ffd23f'; g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 34 : 78;
+        const px = 128 + Math.cos(a) * rr, py = 128 + Math.sin(a) * rr;
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.closePath(); g.fill();
+    });
+    const etoile = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.44, 0.44),
+      new THREE.MeshStandardMaterial({ map: etoileTex, transparent: true, roughness: 0.5 })
+    );
+    etoile.position.set(0, yTete + 0.52, 0.72); etoile.rotation.x = -0.35;
+    teteGroupe.add(dome, visiere, bouton, etoile);
   }
-  if (accessoire === 'maire') {
-    perso.add(bloc(0.65, 1.25, 0.08, 0xffffff, 0, 1.85, 0.45));
-    perso.add(bloc(0.24, 1.0, 0.1, 0xe02020, 0, 1.8, 0.48));
-    perso.add(bloc(0.34, 0.34, 0.11, 0xe02020, 0, 2.38, 0.48));
+  if (accessoire === 'capuche') {
+    // Capuche baissée derrière la tête + col autour du cou
+    const capuche = boule(0.78, haut, 1.05, 1.0, 0.72); capuche.position.set(0, yTete - 0.05, -0.52);
+    const col = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.17, 12, 24), materiau(haut, 0.55));
+    col.rotation.x = Math.PI / 2; col.position.set(0, yTete - 0.62, 0.02);
+    col.castShadow = true;
+    teteGroupe.add(capuche, col);
   }
   if (accessoire === 'policier') {
-    perso.add(bloc(1.3, 0.38, 1.3, 0x0a1e5e, 0, 3.9, 0));
-    perso.add(bloc(1.0, 0.12, 0.6, 0x0a1e5e, 0, 3.73, 0.82));
-    perso.add(bloc(0.34, 0.34, 0.08, 0xffcc00, -0.45, 2.15, 0.46));
+    const dome = boule(0.74, 0x0a1e5e, 1.02, 0.62, 1.02); dome.position.set(0, yTete + 0.44, -0.03);
+    const visiere = blocArrondi(1.05, 0.12, 0.66, 0x11131c, 0.06); visiere.position.set(0, yTete + 0.38, 0.8); visiere.rotation.x = 0.1;
+    const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.74, 0.2, 24, 1, true), materiau(0xffd23f, 0.45));
+    bande.position.set(0, yTete + 0.36, -0.02); bande.scale.z = 0.96;
+    teteGroupe.add(dome, visiere, bande);
   }
-  if (accessoire === 'docteur') {
-    perso.add(bloc(0.2, 0.8, 0.08, 0xe02020, 0, 1.95, 0.46));
-    perso.add(bloc(0.6, 0.2, 0.08, 0xe02020, 0, 1.95, 0.46));
-  }
+}
 
-  perso.userData = { brasG, brasD, jambeG, jambeD, tete };
+// ---------- Personnage ----------
+export function creerPersonnage(o = {}) {
+  const {
+    peau = 0xf2c79b, haut = 0xe02020, bas = 0x222244,
+    cheveux = 0x2a1a0f, emotion = 'neutre',
+    accessoire = null, coiffure = 'court',
+    torse = 'boutons', chaussures = 0xffffff, taille = 1,
+  } = o;
+  const perso = new THREE.Group();
+
+  // Tête arrondie + visage
+  const teteGroupe = new THREE.Group();
+  teteGroupe.position.y = 3.48;
+  const tete = blocArrondi(1.28, 1.18, 1.18, peau, 0.2, 0.45);
+  const visage = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.16, 1.16),
+    new THREE.MeshStandardMaterial({ map: textureVisage(emotion, peau), transparent: true, roughness: 0.45 })
+  );
+  visage.position.z = 0.6;
+  // Oreilles
+  const oreilleG = boule(0.16, peau, 0.55, 1, 0.8); oreilleG.position.set(-0.66, -0.05, 0);
+  const oreilleD = oreilleG.clone(); oreilleD.position.x = 0.66;
+  teteGroupe.add(tete, visage, oreilleG, oreilleD);
+  ajouterCoiffure(teteGroupe, coiffure, cheveux, accessoire, haut);
+  perso.add(teteGroupe);
+
+  // Cou
+  const cou = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.34, 16), materiau(peau, 0.5));
+  cou.position.y = 2.86; cou.castShadow = true;
+  perso.add(cou);
+
+  // Torse large mais pas écrasé + détails dessinés
+  const torseMesh = blocArrondi(1.72, 1.52, 0.92, haut, 0.18, 0.52);
+  torseMesh.position.y = 2.12;
+  const details = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.62, 1.42),
+    new THREE.MeshStandardMaterial({ map: textureTorse(torse, haut), transparent: true, roughness: 0.52 })
+  );
+  details.position.set(0, 2.12, 0.475);
+  // Ceinture / bas du vêtement
+  const ceinture = blocArrondi(1.74, 0.24, 0.94, bas, 0.1, 0.55);
+  ceinture.position.y = 1.34;
+  perso.add(torseMesh, details, ceinture);
+
+  // Bras épais, épaules rondes, grandes mains carrées
+  const creerBras = (cote) => {
+    const bras = new THREE.Group();
+    bras.position.set(cote * 1.1, 2.74, 0);
+    const epaule = boule(0.4, haut, 1, 0.95, 1); epaule.position.set(cote * 0.04, -0.06, 0);
+    const manche = blocArrondi(0.64, 1.02, 0.66, haut, 0.2, 0.52); manche.position.y = -0.58;
+    const main = blocArrondi(0.68, 0.66, 0.68, peau, 0.16, 0.45); main.position.y = -1.38;
+    bras.add(epaule, manche, main);
+    bras.rotation.z = cote * 0.07;
+    return bras;
+  };
+  const brasG = creerBras(-1), brasD = creerBras(1);
+
+  // Jambes épaisses + chaussures arrondies
+  const creerJambe = (cote) => {
+    const jambe = new THREE.Group();
+    jambe.position.set(cote * 0.44, 1.32, 0);
+    const pantalon = blocArrondi(0.74, 1.14, 0.78, bas, 0.16, 0.55); pantalon.position.y = -0.56;
+    const chaussure = blocArrondi(0.78, 0.3, 1.0, chaussures, 0.13, 0.4);
+    chaussure.position.set(0, -1.18, 0.09);
+    const semelle = blocArrondi(0.8, 0.12, 1.04, 0xffffff, 0.05, 0.5);
+    semelle.position.set(0, -1.3, 0.09);
+    jambe.add(pantalon, chaussure, semelle);
+    return jambe;
+  };
+  const jambeG = creerJambe(-1), jambeD = creerJambe(1);
+
+  perso.add(brasG, brasD, jambeG, jambeD);
+  perso.scale.setScalar(taille);
+  perso.userData = {
+    brasG, brasD, jambeG, jambeD, tete: teteGroupe, visage, torse: torseMesh,
+    peau, emotion, baseY: 0, taille,
+  };
   return perso;
 }
 
-export const principal = (emotion = 'neutre') =>
-  creerPersonnage({ haut: 0xe02020, bas: 0x222222, accessoire: 'capuche', emotion });
-export const heros = (emotion = 'content') =>
-  creerPersonnage({ haut: 0x2266ff, bas: 0x113377, accessoire: 'casquette', emotion });
-export const maire = (emotion = 'colere') =>
-  creerPersonnage({ haut: 0x111111, bas: 0x111111, cheveux: 0x999999, accessoire: 'maire', emotion });
+export const principal = (emotion = 'content') => creerPersonnage({
+  haut: 0xe02020, bas: 0x23232e, accessoire: 'capuche', torse: 'hoodie-rouge',
+  chaussures: 0xe02020, emotion,
+});
+export const heros = (emotion = 'content') => creerPersonnage({
+  haut: 0x2266e8, bas: 0x173a7d, accessoire: 'casquette', torse: 'hoodie-bleu',
+  cheveux: 0x1c1410, chaussures: 0xffd23f, emotion,
+});
+export const maire = (emotion = 'colere') => creerPersonnage({
+  haut: 0x17171f, bas: 0x17171f, cheveux: 0xb8b8c0, coiffure: 'maire',
+  torse: 'costume', chaussures: 0x2a1a12, emotion,
+});
 
 export function voisins() {
   return [
-    creerPersonnage({ haut: 0x8a4dff, bas: 0x5a2d99, cheveux: 0xdddddd, coiffure: 'chignon' }),
-    creerPersonnage({ haut: 0x0a2a8a, bas: 0x0a1e5e, accessoire: 'policier' }),
-    creerPersonnage({ haut: 0xffffff, bas: 0x99ccdd, accessoire: 'docteur', coiffure: 'long', cheveux: 0x663300 }),
-    creerPersonnage({ haut: 0xff8c1a, bas: 0x226644, cheveux: 0x663300 }),
-    creerPersonnage({ haut: 0xff4da6, bas: 0xffffff, cheveux: 0x111111, coiffure: 'long' }),
-    creerPersonnage({ haut: 0x22aa55, bas: 0x664422, cheveux: 0xcc7722, coiffure: 'long' }),
-    creerPersonnage({ haut: 0xffcc00, bas: 0x333333, peau: 0x8a5a33 }),
-    creerPersonnage({ haut: 0x00b8c8, bas: 0x224466, peau: 0x6b4423, cheveux: 0x000000 }),
+    creerPersonnage({ haut: 0x8a4dff, bas: 0x5a2d99, cheveux: 0xe8e8ee, coiffure: 'chignon', torse: 'fleurs' }), // mamie
+    creerPersonnage({ haut: 0x0a2a8a, bas: 0x0a1e5e, accessoire: 'policier', coiffure: 'aucune', torse: 'policier' }), // policier
+    creerPersonnage({ haut: 0xffffff, bas: 0x7fc4d8, torse: 'docteur', coiffure: 'long', cheveux: 0x5a3418 }), // docteure
+    creerPersonnage({ haut: 0xff8c1a, bas: 0x226644, cheveux: 0x4a2c14 }), // prof
+    creerPersonnage({ haut: 0xff4da6, bas: 0xffffff, cheveux: 0x14100e, coiffure: 'long', torse: 'fleurs' }), // fille rose
+    creerPersonnage({ haut: 0x22aa55, bas: 0x664422, cheveux: 0xcc7722, coiffure: 'long', torse: 'boulanger' }), // boulangère
+    creerPersonnage({ haut: 0xffcc00, bas: 0x333a44, peau: 0x9a6538, torse: 'rayures', taille: 0.8 }), // enfant
+    creerPersonnage({ haut: 0x00b8c8, bas: 0x224466, peau: 0x6b4423, cheveux: 0x0c0a08 }), // voisin turquoise
   ];
 }
 
-export function animerMarche(perso, temps, vitesse = 8) {
-  const s = Math.sin(temps * vitesse) * 0.65;
-  perso.userData.brasG.rotation.x = s;
-  perso.userData.brasD.rotation.x = -s;
-  perso.userData.jambeG.rotation.x = -s;
-  perso.userData.jambeD.rotation.x = s;
-  perso.position.y = Math.abs(Math.sin(temps * vitesse)) * 0.07;
+// ---------- Émotions & mouvements ----------
+export function definirEmotion(perso, emotion) {
+  const u = perso.userData;
+  if (!u.visage || u.emotion === emotion) return;
+  const ancienne = u.visage.material.map;
+  u.visage.material.map = textureVisage(emotion, u.peau);
+  u.visage.material.needsUpdate = true;
+  if (ancienne) ancienne.dispose();
+  u.emotion = emotion;
+}
+
+const baseY = (p) => p.userData.baseY || 0;
+
+export function animerMarche(perso, temps, vitesse = 7.5) {
+  const u = perso.userData;
+  const s = Math.sin(temps * vitesse);
+  u.brasG.rotation.x = s * 0.72;
+  u.brasD.rotation.x = -s * 0.72;
+  u.brasG.rotation.z = -0.07 - Math.abs(s) * 0.05;
+  u.brasD.rotation.z = 0.07 + Math.abs(s) * 0.05;
+  u.jambeG.rotation.x = -s * 0.68;
+  u.jambeD.rotation.x = s * 0.68;
+  perso.position.y = baseY(perso) + Math.abs(Math.cos(temps * vitesse)) * 0.09;
+  perso.rotation.z = s * 0.035;
+  perso.rotation.x = 0.05;
+  u.tete.rotation.z = -s * 0.04;
+  u.tete.rotation.y = s * 0.06;
 }
 
 export function animerParole(perso, temps) {
-  perso.userData.tete.rotation.z = Math.sin(temps * 3) * 0.05;
-  perso.userData.brasD.rotation.x = -0.6 + Math.sin(temps * 4) * 0.3;
+  const u = perso.userData;
+  u.jambeG.rotation.x *= 0.8; u.jambeD.rotation.x *= 0.8;
+  perso.position.y = baseY(perso) + Math.abs(Math.sin(temps * 3.2)) * 0.035;
+  perso.rotation.z = Math.sin(temps * 1.8) * 0.025;
+  perso.rotation.x = 0;
+  u.tete.rotation.z = Math.sin(temps * 2.6) * 0.07;
+  u.tete.rotation.x = Math.sin(temps * 4.4) * 0.055;
+  u.tete.rotation.y = Math.sin(temps * 1.4) * 0.14;
+  // Gestes des mains en parlant
+  u.brasD.rotation.x = -0.72 + Math.sin(temps * 4.4) * 0.34;
+  u.brasD.rotation.z = 0.34 + Math.sin(temps * 2.2) * 0.12;
+  u.brasG.rotation.x = -0.42 + Math.cos(temps * 3.7) * 0.26;
+  u.brasG.rotation.z = -0.3 + Math.cos(temps * 2.0) * 0.1;
+}
+
+export function animerIdle(perso, temps) {
+  const u = perso.userData;
+  const souffle = Math.sin(temps * 1.9);
+  u.torse.scale.set(1 + souffle * 0.012, 1 + souffle * 0.016, 1);
+  perso.position.y = baseY(perso) + souffle * 0.018;
+  perso.rotation.z = Math.sin(temps * 0.9) * 0.015;
+  perso.rotation.x = 0;
+  u.brasG.rotation.x = Math.sin(temps * 1.9) * 0.07;
+  u.brasD.rotation.x = -Math.sin(temps * 1.9) * 0.07;
+  u.brasG.rotation.z = -0.07; u.brasD.rotation.z = 0.07;
+  u.jambeG.rotation.x = 0; u.jambeD.rotation.x = 0;
+  u.tete.rotation.y = Math.sin(temps * 0.55) * 0.22;
+  u.tete.rotation.z = Math.sin(temps * 1.1) * 0.03;
+  u.tete.rotation.x = 0;
+}
+
+export function animerPointer(perso, temps) {
+  const u = perso.userData;
+  animerIdle(perso, temps);
+  u.brasD.rotation.x = -1.52 + Math.sin(temps * 5) * 0.07;
+  u.brasD.rotation.z = 0.12;
+  u.tete.rotation.y = 0.18;
+  u.tete.rotation.x = -0.06;
+}
+
+export function animerSaluer(perso, temps) {
+  const u = perso.userData;
+  animerIdle(perso, temps);
+  u.brasD.rotation.x = -0.25;
+  u.brasD.rotation.z = 2.55 + Math.sin(temps * 7) * 0.42;
+  u.tete.rotation.z = Math.sin(temps * 3.5) * 0.06;
+}
+
+export function animerSauter(perso, temps) {
+  const u = perso.userData;
+  const phase = temps - Math.floor(temps); // 1 saut par seconde
+  const saut = Math.sin(phase * Math.PI);
+  perso.position.y = baseY(perso) + saut * 1.05;
+  perso.rotation.x = -saut * 0.08;
+  perso.rotation.z = 0;
+  u.brasG.rotation.x = -2.5 * saut; u.brasD.rotation.x = -2.5 * saut;
+  u.brasG.rotation.z = -0.25 - saut * 0.5; u.brasD.rotation.z = 0.25 + saut * 0.5;
+  u.jambeG.rotation.x = -0.55 * saut; u.jambeD.rotation.x = 0.35 * saut;
+  u.tete.rotation.x = -0.14 * saut;
+}
+
+export function animerDanser(perso, temps) {
+  const u = perso.userData;
+  const s = Math.sin(temps * 6.4), c = Math.cos(temps * 6.4);
+  perso.position.y = baseY(perso) + Math.abs(s) * 0.16;
+  perso.rotation.z = s * 0.09;
+  perso.rotation.y = Math.sin(temps * 3.2) * 0.3;
+  u.brasG.rotation.x = -2.2 + s * 0.8;
+  u.brasD.rotation.x = -2.2 - s * 0.8;
+  u.brasG.rotation.z = -0.55 + c * 0.35;
+  u.brasD.rotation.z = 0.55 - c * 0.35;
+  u.jambeG.rotation.x = s * 0.45;
+  u.jambeD.rotation.x = -s * 0.45;
+  u.tete.rotation.z = c * 0.12;
+  u.tete.rotation.y = s * 0.2;
 }
