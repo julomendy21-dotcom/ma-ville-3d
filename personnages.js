@@ -1,4 +1,14 @@
-// personnages.js v16 - Ma Ville 3D
+// personnages.js v17 - Ma Ville 3D
+// v17 (principal SEULEMENT, demande Julo 2026-12-26) : physique trapu
+// de la nouvelle photo 3 vues, hauteur totale 3,00, sol y=0 :
+//   Basket 0,50x0,20x0,75 y0,10 | Jambe 0,52x0,75x0,55 y0,55
+//   x=-0,32/+0,32 | Torse 1,45x1,00x0,75 y1,40 (plus large que haut)
+//   Bras 0,55x0,90x0,55 y1,45 x=-1,00/+1,00 (épais, courts, collés)
+//   Main 0,48x0,22x0,50 y0,92 | Tête 1,10x0,95x0,95 y2,40
+//   Casquette rouge 1,18x0,35x1,02 y2,95 | Sourcils épais penchés
+//   y2,58, yeux y2,42 x=-0,20/+0,20, bouche droite y2,12.
+//   Identité gardée : hoodie rouge, pantalon noir, baskets blanches,
+//   peau claire. Héros, maire et voisins INCHANGÉS dans ce lot.
 // FICHE EXACTE du principal donnée par Julo le 2026-12-26 (image 3 vues
 // + dimensions). Hauteur totale 3,35, sol y=0, unités de la fiche :
 //   Basket 0,42x0,18x0,72 centre y0,09 | Jambe 0,44x0,95x0,48 y0,65
@@ -466,12 +476,134 @@ export function creerPersonnage(o = {}) {
   return perso;
 }
 
-export const principal = (emotion = 'content') => creerPersonnage({
-  // Fiche Julo : cheveux noirs ébouriffés, hoodie rouge, pantalon
-  // noir, baskets blanches
-  haut: 0xe02020, bas: 0x17171c, cheveux: 0x100d0c, coiffure: 'ebouriffe',
-  torse: 'hoodie-rouge', chaussures: 0xffffff, emotion,
-});
+// ---------- Principal v17 : physique trapu (photo Julo) ----------
+// Visage EXACTEMENT comme la photo : sourcils noirs épais penchés vers
+// le centre (air fâché), yeux noirs dessous, petite bouche droite.
+// Plan visage = tête 1,10 x 0,95, centre y2,40. Canvas 512x442 :
+// sourcils y2,58 -> 137 ; yeux y2,42 x=-0,20/+0,20 -> 163/349, 212 ;
+// bouche y2,12 -> 351.
+function textureVisageTrapu() {
+  return textureCanvas(512, 442, (g) => {
+    g.clearRect(0, 0, 512, 442);
+    g.strokeStyle = '#141414'; g.lineCap = 'round';
+    // Sourcils épais penchés vers le centre
+    g.lineWidth = 22;
+    g.beginPath(); g.moveTo(104, 116); g.lineTo(208, 150); g.stroke();
+    g.beginPath(); g.moveTo(408, 116); g.lineTo(304, 150); g.stroke();
+    // Yeux noirs sous les sourcils
+    g.fillStyle = '#141414';
+    for (const x of [163, 349]) {
+      g.beginPath(); g.ellipse(x, 212, 24, 34, 0, 0, Math.PI * 2); g.fill();
+    }
+    // Petite bouche droite
+    g.lineWidth = 13;
+    g.beginPath(); g.moveTo(221, 351); g.lineTo(291, 351); g.stroke();
+  });
+}
+
+function creerPrincipalTrapu() {
+  const peau = 0xf2c79b, haut = 0xe02020, bas = 0x17171c;
+  const perso = new THREE.Group();
+
+  // Tête très large : 1,10 x 0,95 x 0,95, centre y2,40, coins arrondis,
+  // face avant plate et propre (aucune déformation de sommets).
+  const teteGroupe = new THREE.Group();
+  teteGroupe.position.y = 2.4;
+  const tete = blocArrondi(1.1, 0.95, 0.95, peau, 0.14, 0.45);
+  const visage = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 0.95),
+    new THREE.MeshStandardMaterial({ map: textureVisageTrapu(), transparent: true, roughness: 0.45 })
+  );
+  visage.position.set(0, 0, 0.48);
+  // Casquette rouge en dôme : 1,18 x 0,35 x 1,02, centre y2,95
+  // (local +0,55), + visière courte devant comme la photo.
+  const casquette = calotte(0.59, haut, Math.PI / 2, 0.5);
+  casquette.scale.set(1, 0.35 / 0.59, 1.02 / 1.18);
+  casquette.position.set(0, 0.375, -0.01); // base y2,775, sommet y3,125
+  const visiere = blocArrondi(0.8, 0.07, 0.42, haut, 0.035, 0.5);
+  visiere.position.set(0, 0.42, 0.62);
+  visiere.rotation.x = 0.05;
+  teteGroupe.add(tete, visage, casquette, visiere);
+  perso.add(teteGroupe);
+
+  // Torse très large et épais, plus large que haut :
+  // 1,45 x 1,00 x 0,75, centre y1,40. Hoodie rouge, cordons blancs,
+  // poche kangourou (texture existante), bord-côte en bas.
+  const torseMesh = blocArrondi(1.45, 1.0, 0.75, haut, 0.09, 0.52);
+  torseMesh.position.y = 1.4;
+  const details = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.38, 0.96),
+    new THREE.MeshStandardMaterial({ map: textureTorse('hoodie-rouge', haut), transparent: true, roughness: 0.52 })
+  );
+  details.position.set(0, 1.4, 0.382);
+  const bord = blocArrondi(1.47, 0.12, 0.77, haut, 0.05, 0.6);
+  bord.position.y = 0.96;
+  // Capuche au cou / dans le dos, comme la photo
+  const capucheDos = blocArrondi(0.9, 0.42, 0.26, haut, 0.16, 0.55);
+  capucheDos.position.set(0, 1.84, -0.42);
+  capucheDos.rotation.x = 0.2;
+  const col = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.1, 12, 24), materiau(haut, 0.55));
+  col.position.set(0, 1.9, 0.02);
+  col.rotation.x = Math.PI / 2 - 0.3;
+  col.scale.set(1.25, 1, 1);
+  col.castShadow = true;
+  perso.add(torseMesh, details, bord, capucheDos, col);
+
+  // Bras très épais et courts, collés au torse (bord intérieur du bras
+  // = bord du torse) : 0,55 x 0,90 x 0,55, centre y1,45, x=-1,00/+1,00.
+  // Main peau claire : 0,48 x 0,22 x 0,50, centre y0,92.
+  const creerBras = (cote) => {
+    const bras = new THREE.Group();
+    bras.position.set(cote * 1.0, 1.9, 0); // pivot épaule, haut du bras
+    const manche = blocArrondi(0.55, 0.9, 0.55, haut, 0.09, 0.52);
+    manche.position.y = 1.45 - 1.9;
+    const poignet = blocArrondi(0.57, 0.1, 0.57, haut, 0.05, 0.6);
+    poignet.position.y = 1.03 - 1.9;
+    const main = blocArrondi(0.48, 0.22, 0.5, peau, 0.07, 0.45);
+    main.position.y = 0.92 - 1.9;
+    bras.add(manche, poignet, main);
+    bras.rotation.z = cote * 0.01; // collé au torse au repos
+    return bras;
+  };
+  const brasG = creerBras(-1), brasD = creerBras(1);
+
+  // Jambes courtes et épaisses : 0,52 x 0,75 x 0,55, centre y0,55,
+  // x=-0,32/+0,32. Baskets blanches : 0,50 x 0,20 x 0,75, centre y0,10.
+  const creerJambe = (cote) => {
+    const jambe = new THREE.Group();
+    jambe.position.set(cote * 0.32, 0.925, 0); // pivot hanche, haut de jambe
+    const pantalon = blocArrondi(0.52, 0.75, 0.55, bas, 0.07, 0.55);
+    pantalon.position.y = 0.55 - 0.925;
+    const semelle = blocArrondi(0.52, 0.06, 0.77, 0xf4f4f6, 0.03, 0.5);
+    semelle.position.set(0, 0.03 - 0.925, 0.08);
+    const basket = blocArrondi(0.5, 0.15, 0.75, 0xffffff, 0.06, 0.42);
+    basket.position.set(0, 0.125 - 0.925, 0.08);
+    jambe.add(pantalon, semelle, basket);
+    for (let i = 0; i < 3; i++) {
+      const lacet = blocTresArrondi(0.26, 0.03, 0.07, 0xd8d8de, 0.01, 0.6);
+      lacet.position.set(0, 0.21 - 0.925, 0.14 + i * 0.12);
+      lacet.rotation.x = -0.25;
+      jambe.add(lacet);
+    }
+    return jambe;
+  };
+  const jambeG = creerJambe(-1), jambeD = creerJambe(1);
+
+  perso.add(brasG, brasD, jambeG, jambeD);
+  // Même échelle de scène que la v16 (x1,55) : hauteur 3,00 -> 4,65,
+  // trapu et plus petit que les autres, rapports exacts de la fiche.
+  perso.scale.setScalar(1.55);
+  perso.userData = {
+    brasG, brasD, jambeG, jambeD, tete: teteGroupe, visage, torse: torseMesh,
+    peau, emotion: 'colere', baseY: 0, taille: 1, trapu: true,
+  };
+  return perso;
+}
+
+// Principal v17 : physique trapu de la photo, visage fâché exact.
+// L'émotion passée ne change pas ce visage (demande Julo : exactement
+// comme la photo) ; definirEmotion le respecte aussi.
+export const principal = () => creerPrincipalTrapu();
 export const heros = (emotion = 'content') => creerPersonnage({
   haut: 0x2266e8, bas: 0x173a7d, accessoire: 'casquette', torse: 'hoodie-bleu',
   cheveux: 0x1c1410, chaussures: 0xffd23f, emotion,
@@ -497,6 +629,8 @@ export function voisins() {
 // ---------- Émotions & mouvements ----------
 export function definirEmotion(perso, emotion) {
   const u = perso.userData;
+  // Principal trapu v17 : visage fâché exact de la photo, jamais changé
+  if (u.trapu) { u.emotion = emotion; return; }
   if (!u.visage || u.emotion === emotion) return;
   const ancienne = u.visage.material.map;
   u.visage.material.map = textureVisage(emotion, u.peau);
@@ -512,8 +646,11 @@ export function animerMarche(perso, temps, vitesse = 7.5) {
   const s = Math.sin(temps * vitesse);
   u.brasG.rotation.x = s * 0.65;
   u.brasD.rotation.x = -s * 0.65;
-  u.brasG.rotation.z = -0.04 - Math.abs(s) * 0.03;
-  u.brasD.rotation.z = 0.04 + Math.abs(s) * 0.03;
+  // Trapu : bras collés au torse, jamais écartés ni traversants
+  const ecart = u.trapu ? 0.01 : 0.04;
+  const balancement = u.trapu ? 0.02 : 0.03;
+  u.brasG.rotation.z = -ecart - Math.abs(s) * balancement;
+  u.brasD.rotation.z = ecart + Math.abs(s) * balancement;
   u.jambeG.rotation.x = -s * 0.68;
   u.jambeD.rotation.x = s * 0.68;
   perso.position.y = baseY(perso) + Math.abs(Math.cos(temps * vitesse)) * 0.09;
@@ -534,9 +671,9 @@ export function animerParole(perso, temps) {
   u.tete.rotation.y = Math.sin(temps * 1.4) * 0.14;
   // Gestes des mains en parlant
   u.brasD.rotation.x = -0.62 + Math.sin(temps * 4.4) * 0.3;
-  u.brasD.rotation.z = 0.16 + Math.sin(temps * 2.2) * 0.08;
+  u.brasD.rotation.z = (u.trapu ? 0.05 : 0.16) + Math.sin(temps * 2.2) * (u.trapu ? 0.05 : 0.08);
   u.brasG.rotation.x = -0.45 + Math.cos(temps * 3.7) * 0.26;
-  u.brasG.rotation.z = -0.15 + Math.cos(temps * 2.0) * 0.07;
+  u.brasG.rotation.z = -(u.trapu ? 0.05 : 0.15) + Math.cos(temps * 2.0) * (u.trapu ? 0.05 : 0.07);
 }
 
 export function animerIdle(perso, temps) {
@@ -548,7 +685,7 @@ export function animerIdle(perso, temps) {
   perso.rotation.x = 0;
   u.brasG.rotation.x = Math.sin(temps * 1.9) * 0.07;
   u.brasD.rotation.x = -Math.sin(temps * 1.9) * 0.07;
-  u.brasG.rotation.z = -0.04; u.brasD.rotation.z = 0.04;
+  u.brasG.rotation.z = u.trapu ? -0.01 : -0.04; u.brasD.rotation.z = u.trapu ? 0.01 : 0.04;
   u.jambeG.rotation.x = 0; u.jambeD.rotation.x = 0;
   u.tete.rotation.y = Math.sin(temps * 0.55) * 0.22;
   u.tete.rotation.z = Math.sin(temps * 1.1) * 0.03;
