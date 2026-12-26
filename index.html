@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma Ville 3D</title>
+<style>
+  body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+  #soustitre {
+    position: fixed; bottom: 12%; width: 100%;
+    text-align: center; color: #fff;
+    font-family: Arial, sans-serif; font-weight: 900;
+    font-size: 42px; text-transform: uppercase;
+    text-shadow: 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000;
+  }
+  #compteur {
+    position: fixed; top: 8%; width: 100%;
+    text-align: center; color: #ffe600;
+    font-family: Arial, sans-serif; font-weight: 900;
+    font-size: 90px;
+    text-shadow: 4px 4px 0 #000, -4px 4px 0 #000, 4px -4px 0 #000, -4px -4px 0 #000;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="ecran" width="1080" height="1920"></canvas>
+<div id="compteur"></div>
+<div id="soustitre"></div>
+
+<script type="module">
+import { creerMoteur, rendre } from './moteur.js';
+import { principal, heros, maire, animerMarche, animerParole } from './personnages.js';
+import { creerVille } from './ville.js';
+import { regarderPersonnage } from './camera.js';
+
+const canvas = document.getElementById('ecran');
+const { renderer, scene, camera } = creerMoteur(canvas);
+
+creerVille(scene);
+
+const p1 = principal(); p1.position.set(0, 0, 0);
+const p2 = heros();     p2.position.set(-2.5, 0, -2);
+const p3 = maire();     p3.position.set(2.5, 0, -2);
+scene.add(p1, p2, p3);
+
+const debut = performance.now();
+
+function boucle() {
+  requestAnimationFrame(boucle);
+  const temps = (performance.now() - debut) / 1000;
+
+  animerParole(p1, temps);
+  animerMarche(p2, temps);
+  p2.position.z = -2 + Math.sin(temps * 0.5) * 2;
+
+  regarderPersonnage(camera, p1, temps);
+  rendre(renderer, scene, camera);
+}
+boucle();
+</script>
+</body>
+</html>
