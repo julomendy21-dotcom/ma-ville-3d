@@ -47,25 +47,46 @@ function textureVisage(peau, expression) {
   g.fillRect(0, 0, 256, 210);
   g.strokeStyle = g.fillStyle = '#111111';
   g.lineCap = 'round';
-  const pente = expression === 'fache' ? 13 : expression === 'triste' ? -10 : 0;
+  const maireExpr = expression === 'maire';
+  const pente = (expression === 'fache' || maireExpr) ? 13 : expression === 'triste' ? -10 : 0;
   const ys = expression === 'surpris' ? 44 : 54;
-  g.lineWidth = 9;
+  g.lineWidth = maireExpr ? 13 : 9;
   for (const [x, sens] of [[87, 1], [169, -1]]) {
     g.beginPath();
-    g.moveTo(x - 20, ys - pente * sens);
-    g.lineTo(x + 20, ys + pente * sens);
+    g.moveTo(x - (maireExpr ? 26 : 20), ys - pente * sens);
+    g.lineTo(x + (maireExpr ? 26 : 20), ys + pente * sens);
     g.stroke();
   }
   for (const x of [87, 169]) {
     g.fillStyle = '#111111';
-    g.beginPath(); g.ellipse(x, 85, 10, 14, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath();
+    g.ellipse(x, 88, maireExpr ? 16 : 10, maireExpr ? 20 : 14, 0, 0, Math.PI * 2);
+    g.fill();
     g.fillStyle = '#ffffff';
-    g.beginPath(); g.arc(x + 3, 80, 3, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(x + (maireExpr ? 5 : 3), maireExpr ? 80 : 80, maireExpr ? 5 : 3, 0, Math.PI * 2); g.fill();
   }
   g.fillStyle = '#111111';
   g.lineWidth = 7;
+  if (maireExpr) {
+    // Grand sourire ouvert du maire : dents blanches, langue rose
+    g.fillStyle = '#7a1f1f';
+    g.beginPath();
+    g.moveTo(88, 132);
+    g.quadraticCurveTo(128, 196, 168, 132);
+    g.quadraticCurveTo(128, 150, 88, 132);
+    g.closePath(); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.moveTo(94, 135);
+    g.quadraticCurveTo(128, 150, 162, 135);
+    g.quadraticCurveTo(128, 158, 94, 135);
+    g.closePath(); g.fill();
+    g.fillStyle = '#f27d8c';
+    g.beginPath(); g.ellipse(128, 162, 22, 10, 0, 0, Math.PI * 2); g.fill();
+  }
   g.beginPath();
-  if (expression === 'heros') { g.moveTo(108, 143); g.quadraticCurveTo(132, 164, 156, 136); }
+  if (maireExpr) { /* bouche deja dessinee ci-dessus */ }
+  else if (expression === 'heros') { g.moveTo(108, 143); g.quadraticCurveTo(132, 164, 156, 136); }
   else if (expression === 'content') { g.moveTo(108, 142); g.quadraticCurveTo(128, 162, 148, 142); }
   else if (expression === 'triste') { g.moveTo(108, 156); g.quadraticCurveTo(128, 136, 148, 156); }
   else if (expression === 'surpris') { g.ellipse(128, 150, 11, 14, 0, 0, Math.PI * 2); g.fill(); }
@@ -87,7 +108,7 @@ function tete(peau, expression) {
 
 function normaliserExpression(e) {
   if (e === 'colere' || e === 'fache') return 'fache';
-  if (['heros', 'content', 'triste', 'surpris'].includes(e)) return e;
+  if (['heros', 'content', 'triste', 'surpris', 'maire'].includes(e)) return e;
   return 'content';
 }
 
@@ -111,7 +132,18 @@ export function creerPersonnage(o = {}) {
     const j = new THREE.Group();
     j.position.set(0.68 * s, 2.7, 0);
     boite(j, 1.3, 2.6, 1.3, pantalon, 0, -1.3, 0);
+    if (o.coutures) {
+      // Coutures claires facon jean : lignes verticales + poches
+      for (const dx of [-0.52, 0.52]) boite(j, 0.045, 2.3, 0.03, 0xd8c9a0, dx, -1.35, 0.66);
+      boite(j, 0.7, 0.045, 0.03, 0xd8c9a0, 0, -0.42, 0.66);
+    }
     boite(j, 1.26, 0.12, 1.34, o.chaussures ?? o.baskets ?? 0xe8a830, 0, -2.64, 0);
+    if (o.lacets) {
+      // Chaussure noire plus haute, lacets blancs devant
+      boite(j, 1.28, 0.34, 1.42, o.chaussures ?? NOIR, 0, -2.5, 0.04);
+      for (let i = 0; i < 3; i++) boite(j, 0.72, 0.07, 0.05, BLANC, 0, -2.42 - i * 0.11, 0.76);
+      boite(j, 1.3, 0.09, 1.46, 0xd8c9a0, 0, -2.7, 0.04);
+    }
     c.add(j); jambes.push(j);
   }
   const torse = boite(c, 2.7, 2.85, 1.4, haut, 0, 4.12, 0);
@@ -153,6 +185,16 @@ export function creerPersonnage(o = {}) {
     for (const s of [-1, 1]) boite(c, 0.3, 0.9, 1.6, o.cheveuxCotes, 0.98 * s, 6.55, -0.1);
     boite(c, 1.87, 0.9, 0.2, o.cheveuxCotes, 0, 6.55, -0.92);
   }
+  if (o.cheveuxMaire) {
+    // Cheveux gris/blancs pleins, coiffes en arriere avec volume,
+    // cotes gris qui descendent, jamais sur les sourcils/yeux
+    const ch = o.cheveuxMaire;
+    boite(teteGroupe, 1.95, 0.5, 1.95, ch, 0, 0.95, -0.12);
+    const vague = boite(teteGroupe, 1.7, 0.42, 0.9, ch, 0, 1.12, 0.42);
+    vague.rotation.x = -0.28;
+    boite(teteGroupe, 1.95, 1.15, 0.3, ch, 0, 0.35, -0.92);
+    for (const s of [-1, 1]) boite(teteGroupe, 0.34, 1.25, 1.7, ch, 0.98 * s, 0.28, -0.08);
+  }
   if (o.barbe) {
     const cb = cheveux ?? GRIS;
     boite(teteGroupe, 1.7, 0.75, 0.3, cb, 0, -0.8, 0.9);
@@ -172,6 +214,31 @@ export function creerPersonnage(o = {}) {
   if (o.costume) {
     boite(c, 1.1, 1.8, 0.06, 0xffffff, 0, 4.65, 0.73);
     boite(c, 0.42, 1.65, 0.1, 0xe01b1b, 0, 4.55, 0.8);
+  }
+  if (o.costumeMaire) {
+    // Costume bleu vif : chemise blanche, petite cravate rouge,
+    // revers, boutons dores, petit pin's drapeau sur la poitrine
+    boite(c, 0.95, 1.55, 0.06, 0xffffff, 0, 4.85, 0.73);
+    boite(c, 0.3, 1.25, 0.1, 0xe8352e, 0, 4.8, 0.8);
+    boite(c, 0.36, 0.3, 0.12, 0xc1271f, 0, 5.48, 0.8);
+    for (const s of [-1, 1]) {
+      const revers = boite(c, 0.55, 1.5, 0.07, 0x24409e, 0.68 * s, 4.8, 0.74);
+      revers.rotation.z = -0.22 * s;
+    }
+    for (const y of [3.95, 3.45]) {
+      const bouton = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.07, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.35, metalness: 0.6 })
+      );
+      bouton.rotation.x = Math.PI / 2;
+      bouton.position.set(0, y, 0.74);
+      bouton.castShadow = true;
+      c.add(bouton);
+    }
+    // Pin's drapeau (bleu-blanc-rouge) sur sa poitrine gauche
+    boite(c, 0.13, 0.2, 0.05, 0x24409e, 0.82, 5.05, 0.75);
+    boite(c, 0.13, 0.2, 0.05, 0xffffff, 0.95, 5.05, 0.75);
+    boite(c, 0.13, 0.2, 0.05, 0xe8352e, 1.08, 5.05, 0.75);
   }
   if (o.docteur) {
     boite(c, 0.85, 2.7, 0.06, 0x8fc3ee, 0, 4.15, 0.72);
@@ -242,7 +309,11 @@ export const FICHES = {
   // jambes se lisent (rouge sur rouge identique les faisait paraitre courtes).
   principal:{ haut: ROUGE, pantalon: 0xc1271f, peau: CLAIR, casquette: ROUGE, expression: 'heros' },
   docteur:  { age: 'adulte', haut: BLANC, docteur: true, capuche: false },
-  maire: { age: 'adulte', haut: 0x1f2a4d, pantalon: 0x1f2a4d, peau: 0xffc9a0, costume: true, capuche: false, chaussures: 0x151515, cheveuxCotes: 0xffffff, taille: 1.4, expression: 'content' },
+  // Maire (reference envoyee par Julo le 2026-12-26) : cheveux gris pleins
+  // coiffes en arriere, visage expressif dominant, costume bleu vif,
+  // petite cravate rouge, boutons dores, pin's drapeau, pantalon bleu
+  // coutures facon jean, chaussures noires lacets blancs. Meme taille 1,4.
+  maire: { age: 'adulte', haut: 0x2e4fc4, pantalon: 0x2e4a9e, peau: 0xffc9a0, costumeMaire: true, coutures: true, lacets: true, capuche: false, chaussures: 0x151515, cheveuxMaire: 0xd9d9de, taille: 1.4, expression: 'maire' },
   voisine4: { haut: 0xf4606c, pantalon: BLANC, cheveux: 0xf2c14e, cheveuxLongs: true },
   maitre:   { age: 'adulte', haut: 0x8db8ea, pantalon: 0x172255, cheveux: CHATAIN, lunettes: true, capuche: false },
   commercant:{ age: 'adulte', haut: BLANC, pantalon: CHATAIN, peau: MAT, cheveux: CHATAIN, tablier: 0x238c32, capuche: false },
@@ -269,7 +340,7 @@ export const personnages = Object.fromEntries(
 export const principal = () => creerPersonnage(FICHES.principal);
 export const heros = (emotion = 'content') =>
   creerPersonnage({ ...FICHES.heros, expression: normaliserExpression(emotion) });
-// Maire calme : on garde l'expression 'content' de sa fiche
+// Maire expressif dominant : on garde l'expression 'maire' de sa fiche
 // (index.html l'appelait encore avec 'colere').
 export const maire = () => creerPersonnage(FICHES.maire);
 
