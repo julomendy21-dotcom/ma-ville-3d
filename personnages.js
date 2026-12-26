@@ -1,4 +1,4 @@
-// personnages.js v20 - Ma Ville 3D
+// personnages.js v21 - Ma Ville 3D
 // Physique de l'image de référence, pour TOUS les personnages
 // (code et dimensions donnés par Julo le 2026-12-26, complétés ici).
 // Personnage trapu, hauteur totale 3,00, sol y=0 :
@@ -12,6 +12,8 @@
 // Expressions : 'heros' (principal, sourcils droits, sourire confiant,
 // ce n'est PAS un méchant), 'fache' (maire, sourcils penchés, bouche
 // droite), 'content' (héros bleu et voisins, visages variés).
+// v21 (code de Julo) : sourcils épais, yeux PETITS, bouche PETITE,
+// cheveux/casquette au-dessus des sourcils, jamais sur les yeux.
 // Âges (option age, code de Julo 2026-12-26) : même physique de base,
 // enfant petit grosse tête, jeune grand comme le principal, adulte,
 // vieux plus petit courbé avec canne. Voir le bloc ages en bas de
@@ -99,31 +101,32 @@ function normaliserExpression(expression) {
 }
 
 function textureVisage(peau, expression) {
-  expression = normaliserExpression(expression);
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
   const g = c.getContext('2d');
   g.fillStyle = '#' + peau.toString(16).padStart(6, '0');
-  g.fillRect(0, 0, 256, 256);
+  g.fillRect(0, 0, 256, 256); // fond peau, jamais transparent
   g.fillStyle = '#111111';
-  // sourcils
+
+  // sourcils epais
   if (expression === 'fache') {
-    g.save(); g.translate(78, 92); g.rotate(0.45); g.fillRect(-34, -7, 68, 14); g.restore();
-    g.save(); g.translate(178, 92); g.rotate(-0.45); g.fillRect(-34, -7, 68, 14); g.restore();
+    g.save(); g.translate(82, 88); g.rotate(0.40); g.fillRect(-36, -8, 72, 16); g.restore();
+    g.save(); g.translate(174, 88); g.rotate(-0.40); g.fillRect(-36, -8, 72, 16); g.restore();
   } else {
-    g.fillRect(44, 84, 68, 13);
-    g.fillRect(144, 84, 68, 13);
+    g.fillRect(46, 80, 72, 16);
+    g.fillRect(138, 80, 72, 16);
   }
-  // yeux
-  g.fillRect(62, 112, 30, 38);
-  g.fillRect(164, 112, 30, 38);
-  // bouche
-  g.lineWidth = 9; g.strokeStyle = '#111111'; g.beginPath();
-  if (expression === 'heros') g.arc(128, 178, 34, 0.15 * Math.PI, 0.85 * Math.PI);
-  else if (expression === 'fache') { g.moveTo(98, 198); g.lineTo(158, 198); }
-  else if (expression === 'triste') g.arc(128, 222, 28, 1.15 * Math.PI, 1.85 * Math.PI);
-  else g.arc(128, 182, 28, 0.15 * Math.PI, 0.85 * Math.PI);
+  // yeux petits
+  g.fillRect(74, 108, 17, 26);
+  g.fillRect(165, 108, 17, 26);
+  // bouche petite
+  g.lineWidth = 8; g.strokeStyle = '#111111'; g.lineCap = 'round';
+  g.beginPath();
+  if (expression === 'heros') g.arc(128, 176, 22, 0.20 * Math.PI, 0.80 * Math.PI);
+  else if (expression === 'fache') { g.moveTo(108, 194); g.lineTo(148, 194); }
+  else g.arc(128, 180, 18, 0.20 * Math.PI, 0.80 * Math.PI);
   g.stroke();
+
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -365,20 +368,25 @@ export function creerPersonnage(o = {}) {
   const brasG = creerBras(-1), brasD = creerBras(1);
   corps.add(brasG, brasD);
 
-  // Tête très large, visage seulement devant, peau jamais colorée
+  // Tête très large, visage seulement devant, peau jamais colorée.
+  // Code de Julo v21, dans un groupe à y2,40 pour garder le scale
+  // tête par âge et les animations (tête locale y=0 = centre y2,40).
   const teteGroupe = new THREE.Group();
   teteGroupe.position.y = 2.40;
-  const matPeau = new THREE.MeshStandardMaterial({ color: peau, roughness: 0.45, metalness: 0 });
+  // tete large, visage seulement sur la face avant (+z)
+  const matPeau = new THREE.MeshStandardMaterial({ color: peau });
   const matVisage = new THREE.MeshStandardMaterial({
-    map: textureVisage(peau, expression), roughness: 0.45, metalness: 0,
+    map: textureVisage(peau, expression) // expression normalisée : 'heros'/'fache'/'content'
   });
   const tete = new THREE.Mesh(
     new THREE.BoxGeometry(1.10, 0.95, 0.95),
     [matPeau, matPeau, matPeau, matPeau, matVisage, matPeau]
   );
+  tete.position.set(0, 0, 0); // centre y2,40 via teteGroupe
   tete.castShadow = true;
-  tete.receiveShadow = true;
   teteGroupe.add(tete);
+  // cheveux / casquette : au-dessus des sourcils (voir ajouterCoiffure,
+  // boîte 1,18x0,35x1,02 centre y2,95, visière y2,82 z0,72)
   ajouterCoiffure(teteGroupe, { ...o, cheveux, haut });
   corps.add(teteGroupe);
 
