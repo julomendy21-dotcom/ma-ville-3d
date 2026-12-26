@@ -1,39 +1,40 @@
-// camera.js - Ma Ville 3D
-// Caméra qui tourne dans chaque plan, jamais fixe longtemps
+// camera.js v2 - Ma Ville 3D
+// Caméra toujours devant les visages, jamais derrière
 
 import * as THREE from 'three';
 
 export function regarderPersonnage(camera, cible, temps, options = {}) {
   const {
-    distance = 9,
-    hauteur = 3.5,
-    vitesseRotation = 0.25,
+    distance = 10.5,
+    hauteur = 3.4,
+    vitesseRotation = 0.35,
     angleDepart = 0
   } = options;
 
-  const angle = angleDepart + temps * vitesseRotation;
+  // Balancement gauche-droite, on reste face aux personnages
+  const angle = angleDepart + Math.sin(temps * vitesseRotation) * 0.55;
   const x = cible.position.x + Math.sin(angle) * distance;
   const z = cible.position.z + Math.cos(angle) * distance;
 
   camera.position.set(x, cible.position.y + hauteur, z);
-  camera.lookAt(cible.position.x, cible.position.y + 1.8, cible.position.z);
+  camera.lookAt(cible.position.x, cible.position.y + 1.7, cible.position.z);
 }
 
 export function planLarge(camera, centre, temps) {
-  const angle = temps * 0.12;
+  const angle = Math.sin(temps * 0.2) * 0.5;
   camera.position.set(
-    centre.x + Math.sin(angle) * 22,
-    12,
-    centre.z + Math.cos(angle) * 22
+    centre.x + Math.sin(angle) * 24,
+    13,
+    centre.z + Math.cos(angle) * 24
   );
   camera.lookAt(centre.x, 2, centre.z);
 }
 
 export function planSerre(camera, cible, temps) {
   regarderPersonnage(camera, cible, temps, {
-    distance: 5.5,
-    hauteur: 2.4,
-    vitesseRotation: 0.35
+    distance: 6.5,
+    hauteur: 2.6,
+    vitesseRotation: 0.4
   });
 }
 
