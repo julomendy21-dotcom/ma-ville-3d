@@ -1,8 +1,14 @@
-// personnages.js v15 - Ma Ville 3D
-// Proportions avatar Roblox classique (correction de Julo après
-// comparaison avec sa référence) : corps allongé, torse long,
-// bras nettement plus étroits que le torse et près du corps,
-// petite main carrée au bout de la manche, jambes longues et épaisses.
+// personnages.js v16 - Ma Ville 3D
+// FICHE EXACTE du principal donnée par Julo le 2026-12-26 (image 3 vues
+// + dimensions). Hauteur totale 3,35, sol y=0, unités de la fiche :
+//   Basket 0,42x0,18x0,72 centre y0,09 | Jambe 0,44x0,95x0,48 y0,65
+//   x=-0,30/+0,30 | Torse hoodie 1,20x1,15x0,62 y1,68
+//   Bras 0,42x1,05x0,46 y1,70 x=-0,83/+0,83 | Main 0,38x0,22x0,42 y1,08
+//   Tête 0,92x0,85x0,82 y2,72 | Cheveux 1,00x0,38x0,90 y3,16
+//   Capuche dos 0,85x0,55x0,28 y2,05 | Yeux y2,80 x=-0,18/+0,18
+//   Bouche y2,52. Le personnage est construit dans ces unités puis
+//   mis à l'échelle de la scène (x1,55) : tous les rapports sont exacts.
+// Même système de proportions pour héros, maire et voisins.
 // v15 (urgence « aliens » de Julo) : la tête extrudée biseautée de la v14
 // éclatait en pointes. Tête = cylindre simple à 48 segments, impossible
 // à éclater, face avant propre, visage minimal petit au centre (petits
@@ -52,11 +58,12 @@ function blocTresArrondi(l, h, p, couleur, rayon = 0.34, rugosite = 0.45) {
 // légèrement aplati en profondeur, face avant propre pour le visage.
 // Géométrie de base three.js, impossible à éclater en pointes.
 function teteRoblox(peau) {
+  // Fiche : tête 0,92 x 0,85 x 0,82
   const m = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.53, 0.53, 0.95, 48, 1, false),
+    new THREE.CylinderGeometry(0.46, 0.46, 0.85, 48, 1, false),
     materiau(peau, 0.45)
   );
-  m.scale.set(1, 1, 0.94);
+  m.scale.set(1, 1, 0.82 / 0.92);
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
@@ -96,33 +103,34 @@ function textureCanvas(w, h, dessiner) {
 // avant plate : deux petits yeux noirs, une petite bouche. Rien d'autre
 // (ni joues roses, ni nez, ni reflets, ni gros sourire).
 function textureVisage(emotion, peau) {
+  // Plan visage = face avant de la tête (0,92 x 0,85). Fiche :
+  // yeux y2,80 x=-0,18/+0,18 (centre tête y2,72), bouche y2,52.
+  // Canvas 512 : yeux x 156/356, y 208 ; bouche y 376.
   return textureCanvas(512, 512, (g) => {
     g.clearRect(0, 0, 512, 512);
-    g.fillStyle = '#1a1a1a';
-    // Petits yeux ovales verticaux, rapprochés au centre
-    const ry = emotion === 'choque' || emotion === 'peur' ? 40 : 34;
-    for (const x of [198, 314]) {
-      g.beginPath(); g.ellipse(x, 228, 19, ry, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#141414';
+    const ry = emotion === 'choque' || emotion === 'peur' ? 52 : 46;
+    for (const x of [156, 356]) {
+      g.beginPath(); g.ellipse(x, 208, 27, ry, 0, 0, Math.PI * 2); g.fill();
     }
-    // Sourcils seulement pour les émotions marquées, fins et courts
-    if (emotion === 'colere' || emotion === 'peur' || emotion === 'choque' || emotion === 'triste') {
-      g.strokeStyle = '#2a1c12'; g.lineWidth = 13; g.lineCap = 'round';
-      g.beginPath();
-      if (emotion === 'colere') { g.moveTo(164, 168); g.lineTo(228, 192); g.moveTo(348, 168); g.lineTo(284, 192); }
-      else if (emotion === 'triste') { g.moveTo(166, 192); g.lineTo(228, 168); g.moveTo(346, 192); g.lineTo(284, 168); }
-      else { g.moveTo(166, 180); g.lineTo(228, 162); g.moveTo(346, 180); g.lineTo(284, 162); }
-      g.stroke();
-    }
-    // Petite bouche simple
-    g.strokeStyle = '#1a1a1a'; g.lineWidth = 13; g.lineCap = 'round';
+    // Petits sourcils (fiche), plus marqués selon l'émotion
+    g.strokeStyle = '#241a12'; g.lineWidth = 11; g.lineCap = 'round';
     g.beginPath();
-    if (emotion === 'content') g.arc(256, 292, 38, Math.PI * 0.18, Math.PI * 0.82);
-    else if (emotion === 'neutre') { g.moveTo(226, 318); g.quadraticCurveTo(256, 328, 286, 318); }
-    else if (emotion === 'triste') g.arc(256, 356, 34, Math.PI * 1.2, Math.PI * 1.8);
-    else if (emotion === 'colere') { g.moveTo(224, 324); g.lineTo(288, 316); }
-    else { // peur / choqué : petit « o »
+    if (emotion === 'colere') { g.moveTo(112, 128); g.lineTo(198, 156); g.moveTo(400, 128); g.lineTo(314, 156); }
+    else if (emotion === 'triste') { g.moveTo(114, 156); g.lineTo(196, 128); g.moveTo(398, 156); g.lineTo(316, 128); }
+    else if (emotion === 'peur' || emotion === 'choque') { g.moveTo(114, 140); g.lineTo(196, 122); g.moveTo(398, 140); g.lineTo(316, 122); }
+    else { g.arc(156, 158, 42, Math.PI * 1.18, Math.PI * 1.82); g.moveTo(398, 140); g.arc(356, 158, 42, Math.PI * 1.18, Math.PI * 1.82); }
+    g.stroke();
+    // Bouche simple (fiche : sourire)
+    g.strokeStyle = '#141414'; g.lineWidth = 12;
+    g.beginPath();
+    if (emotion === 'content') g.arc(256, 340, 52, Math.PI * 0.16, Math.PI * 0.84);
+    else if (emotion === 'neutre') { g.moveTo(216, 380); g.quadraticCurveTo(256, 392, 296, 380); }
+    else if (emotion === 'triste') g.arc(256, 428, 44, Math.PI * 1.18, Math.PI * 1.82);
+    else if (emotion === 'colere') { g.moveTo(214, 386); g.lineTo(298, 376); }
+    else {
       g.fillStyle = '#5a241e';
-      g.beginPath(); g.ellipse(256, 322, 17, 24, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(256, 382, 20, 28, 0, 0, Math.PI * 2); g.fill();
       void peau;
       return;
     }
@@ -254,48 +262,81 @@ function textureTorse(type, couleur) {
 // v14 : dôme arrondi qui épouse le dessus de la tête (environ 1.05 de
 // large), jamais de dalle plate, jamais de pointes, jamais sur les yeux.
 function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
-  const yTete = 0;
+  // Tête fiche 0,92 de large, centre local y=0, dessus y=+0,425.
   const domeCheveux = (theta = Math.PI * 0.5) => {
-    // Dôme demi-sphère aplati posé sur le dessus du cylindre (v15) :
-    // centre relevé pour coiffer la tête, bord au-dessus des yeux
-    const d = calotte(0.6, cheveux, theta);
-    d.position.set(0, yTete + 0.2, -0.01);
-    d.scale.set(1.0, 0.75, 0.97);
-    d.rotation.x = -0.06; // bord avant légèrement relevé
+    const d = calotte(0.52, cheveux, theta);
+    d.position.set(0, 0.16, -0.01);
+    d.scale.set(1.0, 0.72, 0.9);
+    d.rotation.x = -0.06;
     return d;
   };
-  if (style === 'long') {
+  if (style === 'ebouriffe') {
+    // Fiche principal : cheveux 1,00 x 0,38 x 0,90, centre y3,16
+    // (local +0,44). Masse volumineuse : dôme + mèches = cônes aplatis
+    // simples groupés, pointes propres vers le haut/l'extérieur.
+    // Aucune déformation de sommets : impossible d'éclater (anti-aliens).
+    const masse = boule(0.5, cheveux, 1.0, 0.52, 0.9, 0.6);
+    masse.position.set(0, 0.4, -0.02);
+    teteGroupe.add(masse);
+    const meche = (x, y, z, rx, rz, taille = 1) => {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.18 * taille, 0.36 * taille, 10), materiau(cheveux, 0.6));
+      c.scale.z = 0.55;
+      c.position.set(x, y, z);
+      c.rotation.set(rx, 0, rz);
+      c.castShadow = true; c.receiveShadow = true;
+      teteGroupe.add(c);
+    };
+    // Dessus : mèches dressées ébouriffées
+    meche(-0.3, 0.56, 0.08, -0.25, 0.55, 1.05);
+    meche(-0.12, 0.62, 0.14, -0.35, 0.22, 1.15);
+    meche(0.08, 0.64, 0.1, -0.3, -0.12, 1.2);
+    meche(0.28, 0.58, 0.06, -0.22, -0.48, 1.05);
+    meche(-0.2, 0.6, -0.2, 0.3, 0.35, 1.1);
+    meche(0.02, 0.62, -0.26, 0.42, 0.05, 1.15);
+    meche(0.24, 0.56, -0.22, 0.35, -0.4, 1.0);
+    // Frange avant : pointes au-dessus des yeux (yeux local y +0,08)
+    meche(-0.34, 0.44, 0.34, -0.85, 0.5, 0.9);
+    meche(-0.14, 0.5, 0.38, -0.95, 0.18, 0.95);
+    meche(0.08, 0.5, 0.38, -0.95, -0.15, 0.95);
+    meche(0.3, 0.44, 0.34, -0.85, -0.5, 0.9);
+    // Côtés et dos qui descendent
+    meche(-0.48, 0.34, 0.1, -0.15, 1.15, 0.95);
+    meche(0.48, 0.34, 0.1, -0.15, -1.15, 0.95);
+    meche(-0.46, 0.3, -0.22, 0.35, 1.25, 0.95);
+    meche(0.46, 0.3, -0.22, 0.35, -1.25, 0.95);
+    meche(-0.24, 0.32, -0.42, 0.95, 0.4, 0.95);
+    meche(0.02, 0.3, -0.46, 1.05, 0.0, 1.0);
+    meche(0.26, 0.32, -0.42, 0.95, -0.4, 0.95);
+  } else if (style === 'long') {
     const dessus = domeCheveux(Math.PI * 0.56);
-    const dos = blocTresArrondi(1.02, 1.75, 0.3, cheveux, 0.14); dos.position.set(0, yTete - 0.52, -0.46);
-    const coteG = blocTresArrondi(0.26, 1.2, 0.72, cheveux, 0.12); coteG.position.set(-0.5, yTete - 0.32, 0.0);
-    const coteD = coteG.clone(); coteD.position.x = 0.5;
+    const dos = blocTresArrondi(0.9, 1.5, 0.26, cheveux, 0.14); dos.position.set(0, -0.45, -0.4);
+    const coteG = blocTresArrondi(0.22, 1.05, 0.62, cheveux, 0.12); coteG.position.set(-0.44, -0.28, 0.0);
+    const coteD = coteG.clone(); coteD.position.x = 0.44;
     teteGroupe.add(dessus, dos, coteG, coteD);
   } else if (style === 'chignon') {
     const dessus = domeCheveux(Math.PI * 0.52);
-    const bun = boule(0.26, cheveux, 1, 0.92, 1); bun.position.set(0, yTete + 0.58, -0.3);
+    const bun = boule(0.23, cheveux, 1, 0.92, 1); bun.position.set(0, 0.5, -0.26);
     teteGroupe.add(dessus, bun);
   } else if (style === 'maire') {
-    // Cheveux gris sur les côtés et derrière, dessus dégagé propre
-    const coteG = boule(0.33, cheveux, 0.32, 0.9, 1.0); coteG.position.set(-0.51, yTete + 0.02, -0.08);
-    const coteD = coteG.clone(); coteD.position.x = 0.5;
-    const dos = boule(0.52, cheveux, 0.98, 0.78, 0.4); dos.position.set(0, yTete + 0.04, -0.4);
+    const coteG = boule(0.3, cheveux, 0.3, 0.85, 0.95); coteG.position.set(-0.45, 0.0, -0.07);
+    const coteD = coteG.clone(); coteD.position.x = 0.45;
+    const dos = boule(0.46, cheveux, 0.95, 0.72, 0.38); dos.position.set(0, 0.02, -0.35);
     teteGroupe.add(coteG, coteD, dos);
-  } else if (style !== 'aucune') { // court : simple dôme arrondi
+  } else if (style !== 'aucune') {
     teteGroupe.add(domeCheveux());
   }
 
   if (accessoire === 'casquette' || accessoire === 'policier') {
     const couleurDome = accessoire === 'policier' ? 0x0a1e5e : haut;
-    const dome = calotte(0.61, couleurDome, Math.PI * 0.5);
-    dome.position.set(0, yTete + 0.2, -0.01);
-    dome.scale.set(1.0, 0.75, 0.97);
+    const dome = calotte(0.53, couleurDome, Math.PI * 0.5);
+    dome.position.set(0, 0.16, -0.01);
+    dome.scale.set(1.0, 0.72, 0.9);
     dome.rotation.x = -0.06;
-    const visiere = blocTresArrondi(0.82, 0.1, 0.46, accessoire === 'policier' ? 0x11131c : haut, 0.05);
-    visiere.position.set(0, yTete + 0.19, 0.64); visiere.rotation.x = 0.08;
+    const visiere = blocTresArrondi(0.72, 0.09, 0.4, accessoire === 'policier' ? 0x11131c : haut, 0.05);
+    visiere.position.set(0, 0.16, 0.55); visiere.rotation.x = 0.08;
     teteGroupe.add(dome, visiere);
     if (accessoire === 'casquette') {
-      const bouton = boule(0.09, 0xffd23f, 1, 0.7, 1); bouton.position.set(0, yTete + 0.63, -0.03);
-      // Étoile jaune sur le devant (motif original)
+      const bouton = boule(0.08, 0xffd23f, 1, 0.7, 1); bouton.position.set(0, 0.54, -0.03);
       const etoileTex = textureCanvas(256, 256, (g) => {
         g.clearRect(0, 0, 256, 256); g.fillStyle = '#ffd23f'; g.beginPath();
         for (let i = 0; i < 10; i++) {
@@ -306,21 +347,16 @@ function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
         g.closePath(); g.fill();
       });
       const etoile = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.34, 0.34),
+        new THREE.PlaneGeometry(0.3, 0.3),
         new THREE.MeshStandardMaterial({ map: etoileTex, transparent: true, roughness: 0.5 })
       );
-      etoile.position.set(0, yTete + 0.32, 0.585); etoile.rotation.x = -0.3;
+      etoile.position.set(0, 0.27, 0.5); etoile.rotation.x = -0.3;
       teteGroupe.add(bouton, etoile);
     } else {
-      const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.585, 0.595, 0.13, 32, 1, true), materiau(0xffd23f, 0.45));
-      bande.position.set(0, yTete + 0.17, -0.01); bande.scale.z = 0.97;
+      const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.51, 0.11, 32, 1, true), materiau(0xffd23f, 0.45));
+      bande.position.set(0, 0.14, -0.01); bande.scale.z = 0.9;
       teteGroupe.add(bande);
     }
-  }
-  if (accessoire === 'capuche') {
-    // Capuche baissée derrière les épaules, loin du visage et du cou
-    const capuche = boule(0.5, haut, 1.05, 0.9, 0.45); capuche.position.set(0, yTete - 0.62, -0.52);
-    teteGroupe.add(capuche);
   }
 }
 
@@ -328,73 +364,101 @@ function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
 export function creerPersonnage(o = {}) {
   const {
     peau = 0xf2c79b, haut = 0xe02020, bas = 0x222244,
-    cheveux = 0x2a1a0f, emotion = 'neutre',
+    cheveux = 0x14100e, emotion = 'neutre',
     accessoire = null, coiffure = 'court',
     torse = 'boutons', chaussures = 0xffffff, taille = 1,
   } = o;
   const perso = new THREE.Group();
 
-  // Tête avatar Roblox classique : cylindre simple (v15, anti-aliens),
-  // visage minimal posé à plat sur la face avant
+  // Tête fiche : 0,92 x 0,85 x 0,82, centre y2,72 ; visage à plat devant
   const teteGroupe = new THREE.Group();
-  teteGroupe.position.y = 4.56;
+  teteGroupe.position.y = 2.72;
   const tete = teteRoblox(peau);
   const visage = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.8, 0.8),
+    new THREE.PlaneGeometry(0.92, 0.85),
     new THREE.MeshStandardMaterial({ map: textureVisage(emotion, peau), transparent: true, roughness: 0.45 })
   );
-  visage.position.set(0, -0.04, 0.505);
+  visage.position.set(0, 0, 0.415);
   teteGroupe.add(tete, visage);
   ajouterCoiffure(teteGroupe, coiffure, cheveux, accessoire, haut);
   perso.add(teteGroupe);
 
-  // Cou
-  const cou = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.32, 16), materiau(peau, 0.5));
-  cou.position.y = 4.02; cou.castShadow = true;
+  // Cou court sous la tête
+  const cou = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.22, 16), materiau(peau, 0.5));
+  cou.position.y = 2.28; cou.castShadow = true;
   perso.add(cou);
 
-  // Torse rectangulaire LONG + détails dessinés
-  const torseMesh = blocArrondi(1.55, 1.85, 0.85, haut, 0.09, 0.52);
-  torseMesh.position.y = 3.0;
+  // Torse fiche : 1,20 x 1,15 x 0,62, centre y1,68
+  const torseMesh = blocArrondi(1.2, 1.15, 0.62, haut, 0.09, 0.52);
+  torseMesh.position.y = 1.68;
   const details = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.45, 1.78),
+    new THREE.PlaneGeometry(1.14, 1.1),
     new THREE.MeshStandardMaterial({ map: textureTorse(torse, haut), transparent: true, roughness: 0.52 })
   );
-  details.position.set(0, 3.0, 0.44);
-  // Ceinture / bas du vêtement
-  const ceinture = blocArrondi(1.57, 0.24, 0.87, bas, 0.06, 0.55);
-  ceinture.position.y = 1.98;
-  perso.add(torseMesh, details, ceinture);
+  details.position.set(0, 1.68, 0.32);
+  perso.add(torseMesh, details);
 
-  // Bras comme la référence : environ un tiers de la largeur du torse,
-  // attachés aux épaules, près du corps, petite main carrée au bout
+  // Bord-côte bas du hoodie / ceinture
+  const bord = blocArrondi(1.22, 0.15, 0.64, torse.startsWith('hoodie') ? haut : bas, 0.05, 0.6);
+  bord.position.y = 1.14;
+  perso.add(bord);
+
+  // Capuche fiche : dos 0,85 x 0,55 x 0,28 centre y2,05 + col au cou
+  if (torse.startsWith('hoodie')) {
+    const capucheDos = blocArrondi(0.85, 0.55, 0.28, haut, 0.16, 0.55);
+    capucheDos.position.set(0, 2.05, -0.4);
+    capucheDos.rotation.x = 0.18;
+    const col = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 12, 24), materiau(haut, 0.55));
+    col.position.set(0, 2.26, 0.02);
+    col.rotation.x = Math.PI / 2 - 0.35;
+    col.scale.set(1.15, 1, 1);
+    col.castShadow = true;
+    perso.add(capucheDos, col);
+  }
+
+  // Bras fiche : 0,42 x 1,05 x 0,46, centre y1,70, x=-0,83/+0,83
+  // Main fiche : 0,38 x 0,22 x 0,42, centre y1,08
   const creerBras = (cote) => {
     const bras = new THREE.Group();
-    bras.position.set(cote * 0.9, 3.8, 0);
-    const manche = blocArrondi(0.42, 1.5, 0.48, haut, 0.07, 0.52); manche.position.y = -0.78;
-    const main = blocArrondi(0.44, 0.42, 0.46, peau, 0.07, 0.45); main.position.y = -1.72;
-    bras.add(manche, main);
-    bras.rotation.z = cote * 0.04;
+    bras.position.set(cote * 0.83, 2.2, 0); // pivot épaule
+    const manche = blocArrondi(0.42, 1.05, 0.46, haut, 0.09, 0.52);
+    manche.position.y = 1.7 - 2.2;
+    const poignet = blocArrondi(0.44, 0.12, 0.48, haut, 0.05, 0.6);
+    poignet.position.y = 1.22 - 2.2;
+    const main = blocArrondi(0.38, 0.22, 0.42, peau, 0.07, 0.45);
+    main.position.y = 1.08 - 2.2;
+    bras.add(manche, poignet, main);
+    bras.rotation.z = cote * 0.03;
     return bras;
   };
   const brasG = creerBras(-1), brasD = creerBras(1);
 
-  // Jambes longues et épaisses + chaussures
+  // Jambes fiche : 0,44 x 0,95 x 0,48, centre y0,65, x=-0,30/+0,30
+  // Baskets fiche : 0,42 x 0,18 x 0,72, centre y0,09
   const creerJambe = (cote) => {
     const jambe = new THREE.Group();
-    jambe.position.set(cote * 0.39, 1.9, 0);
-    const pantalon = blocArrondi(0.72, 1.56, 0.78, bas, 0.07, 0.55); pantalon.position.y = -0.78;
-    const chaussure = blocArrondi(0.74, 0.3, 0.95, chaussures, 0.07, 0.4);
-    chaussure.position.set(0, -1.68, 0.08);
-    const semelle = blocArrondi(0.76, 0.12, 0.98, 0xffffff, 0.04, 0.5);
-    semelle.position.set(0, -1.82, 0.08);
-    jambe.add(pantalon, chaussure, semelle);
+    jambe.position.set(cote * 0.3, 1.12, 0); // pivot hanche
+    const pantalon = blocArrondi(0.44, 0.95, 0.48, bas, 0.07, 0.55);
+    pantalon.position.y = 0.65 - 1.12;
+    const semelle = blocArrondi(0.44, 0.06, 0.74, 0xf4f4f6, 0.03, 0.5);
+    semelle.position.set(0, 0.03 - 1.12, 0.1);
+    const basket = blocArrondi(0.42, 0.14, 0.72, chaussures, 0.06, 0.42);
+    basket.position.set(0, 0.12 - 1.12, 0.1);
+    jambe.add(pantalon, semelle, basket);
+    // Lacets : 3 petites barres grises sur le dessus avant
+    for (let i = 0; i < 3; i++) {
+      const lacet = blocTresArrondi(0.24, 0.03, 0.07, 0xd8d8de, 0.01, 0.6);
+      lacet.position.set(0, 0.2 - 1.12, 0.16 + i * 0.11);
+      lacet.rotation.x = -0.25;
+      jambe.add(lacet);
+    }
     return jambe;
   };
   const jambeG = creerJambe(-1), jambeD = creerJambe(1);
 
   perso.add(brasG, brasD, jambeG, jambeD);
-  perso.scale.setScalar(taille);
+  // Unités fiche -> échelle de la scène (hauteur 3,35 x 1,55 = 5,19)
+  perso.scale.setScalar(1.55 * taille);
   perso.userData = {
     brasG, brasD, jambeG, jambeD, tete: teteGroupe, visage, torse: torseMesh,
     peau, emotion, baseY: 0, taille,
@@ -403,8 +467,10 @@ export function creerPersonnage(o = {}) {
 }
 
 export const principal = (emotion = 'content') => creerPersonnage({
-  haut: 0xe02020, bas: 0x23232e, accessoire: 'capuche', torse: 'hoodie-rouge',
-  chaussures: 0xe02020, emotion,
+  // Fiche Julo : cheveux noirs ébouriffés, hoodie rouge, pantalon
+  // noir, baskets blanches
+  haut: 0xe02020, bas: 0x17171c, cheveux: 0x100d0c, coiffure: 'ebouriffe',
+  torse: 'hoodie-rouge', chaussures: 0xffffff, emotion,
 });
 export const heros = (emotion = 'content') => creerPersonnage({
   haut: 0x2266e8, bas: 0x173a7d, accessoire: 'casquette', torse: 'hoodie-bleu',

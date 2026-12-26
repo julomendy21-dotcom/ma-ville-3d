@@ -17,15 +17,30 @@ Projet séparé de Julo : ne jamais le mélanger avec ses autres projets.
 6. La règle toujours visible : panneau, compteur géant,
    chiffre au-dessus de la tête.
 
-## Look obligatoire (niveau v15, références Brookhaven de Julo)
+## Look obligatoire (niveau v16, fiche personnage de Julo)
 Références de Julo : style et qualité seulement, jamais copier
 les personnages, les vêtements exacts ni les histoires des captures.
-- Proportions avatar Roblox classique : personnage allongé,
-  torse rectangulaire long, jambes longues et épaisses.
-- Bras nettement plus étroits que le torse (environ un tiers de
-  sa largeur), attachés aux épaules, près du corps au repos,
-  manches longues de la couleur du haut, petite main carrée peau
-  seulement au bout. Jamais de bras énormes écartés en permanence.
+Exception : le principal suit SA fiche exacte ci-dessous.
+
+### Fiche exacte du principal (Julo, 2026-12-26, image 3 vues)
+Hauteur totale 3,35, sol y=0 (unités fiche, échelle scène x1,55) :
+- Basket : 0,42 x 0,18 x 0,72, centre y 0,09 (blanche, lacets)
+- Jambe : 0,44 x 0,95 x 0,48, centre y 0,65, x = -0,30 et +0,30
+- Torse hoodie : 1,20 x 1,15 x 0,62, centre y 1,68
+- Bras : 0,42 x 1,05 x 0,46, centre y 1,70, x = -0,83 et +0,83
+- Main : 0,38 x 0,22 x 0,42, centre y 1,08
+- Tête : 0,92 x 0,85 x 0,82, centre y 2,72
+- Cheveux : 1,00 x 0,38 x 0,90, centre y 3,16
+- Capuche dos : 0,85 x 0,55 x 0,28, centre y 2,05
+- Yeux : y 2,80, x = -0,18 et +0,18 ; Bouche : y 2,52
+Look : cheveux noirs épais ébouriffés en masse volumineuse
+(mèches pointues propres, dômes/cônes aplatis groupés, jamais de
+dalle ni d'éclatement), grands yeux ovales noirs, petits sourcils,
+sourire simple, hoodie rouge capuche au cou et dans le dos,
+cordons blancs, poche kangourou, bord-côte bas et manches,
+pantalon noir, baskets blanches à lacets. Coins arrondis doux.
+Même système de proportions pour héros, maire et voisins,
+chacun garde son identité.
 - Tête avatar Roblox classique : cylindre simple à 48 segments
   (v15), face avant propre. INTERDIT pour la tête : extrusion
   biseautée, lathe, profil ou déformation de sommets — la v14 a
@@ -34,12 +49,10 @@ les personnages, les vêtements exacts ni les histoires des captures.
   jamais de dalle plate, jamais de pointes, jamais sur les yeux.
   Avant chaque envoi sur GitHub : capture locale réelle regardée,
   têtes propres vérifiées à l'œil, sinon on ne pousse pas.
-- Visage minimal, petit au centre : deux petits yeux noirs,
-  une petite bouche, sourcils seulement pour colère/peur/triste.
-  Jamais de joues roses, de nez dessiné, de reflets ni de gros
-  sourire (correction « Les visages » de Julo, v14).
-  Émotions : neutre, content, peur, colère, triste, choqué
-  (`definirEmotion`). Pas d'anneau de capuche autour du cou.
+- Visage de la fiche : deux grands yeux ovales noirs verticaux,
+  petits sourcils, sourire simple. Jamais de joues roses, de nez
+  dessiné ni de reflets. Émotions : neutre, content, peur,
+  colère, triste, choqué (`definirEmotion`).
 - Vêtements détaillés dessinés en canvas : cordons, poche,
   motifs originaux, costume et cravate, badge, tablier, etc.
   Chaque personnage reconnaissable, toujours le même à chaque épisode.
