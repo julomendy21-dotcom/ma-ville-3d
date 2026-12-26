@@ -36,10 +36,10 @@
 <div id="soustitre"></div>
 
 <script type="module">
-import { creerMoteur, rendre } from './moteur.js';
-import { principal, heros, maire, voisins, animerMarche, animerParole } from './personnages.js';
-import { creerVille } from './ville.js';
-import { regarderPersonnage } from './camera.js';
+import { creerMoteur, rendre } from './moteur.js?v=4';
+import { principal, heros, maire, voisins, animerMarche, animerParole } from './personnages.js?v=4';
+import { creerVille } from './ville.js?v=4';
+import { regarderPersonnage } from './camera.js?v=4';
 
 const canvas = document.getElementById('ecran');
 const { renderer, scene, camera } = creerMoteur(canvas);
