@@ -1,15 +1,15 @@
-// camera.js v10 - Ma Ville 3D
+// camera.js v11 - Ma Ville 3D
 // Caméra douce devant les visages, assez reculée pour voir les
 // personnages en entier et la ville derrière.
 
 export function regarderPersonnage(camera, cible, temps, options = {}) {
   const {
-    distance = 15.2,
-    hauteur = 4.9,
+    distance = 11.2,
+    hauteur = 4.3,
     vitesseRotation = 0.32,
     angleDepart = 0,
-    amplitude = 0.22,
-    hauteurRegard = 2.05,
+    amplitude = 0.12,
+    hauteurRegard = 2.3,
   } = options;
 
   // Balancement gauche-droite doux, on reste face aux personnages

@@ -17,23 +17,28 @@ Projet séparé de Julo : ne jamais le mélanger avec ses autres projets.
 6. La règle toujours visible : panneau, compteur géant,
    chiffre au-dessus de la tête.
 
-## Look obligatoire (niveau v10, références Brookhaven de Julo)
+## Look obligatoire (niveau v11, références Brookhaven de Julo)
 Références de Julo : style et qualité seulement, jamais copier
 les personnages, les vêtements exacts ni les histoires des captures.
-- Blocs aux coins arrondis et doux, jamais de cubes durs.
-- Proportions Roblox équilibrées : tête lisible, torse large
-  mais pas écrasé, bras épais, épaules rondes, grandes mains
-  carrées, jambes épaisses, chaussures arrondies.
+- Vrais blocs carrés : tout est un peu en carré comme sur les
+  références, coins seulement légèrement adoucis, jamais trop ronds.
+- Physique massif Roblox : tête carrée lisible, torse rectangulaire
+  large, bras très épais et carrés avec grosses manches
+  rectangulaires et épaules carrées, grandes mains carrées peau,
+  jambes épaisses carrées. Bras souvent avancés vers la caméra
+  quand le personnage parle ou agit.
 - Visage simple et propre : yeux ovales avec reflet, sourcils,
   petit nez, joues rosées. Émotions : neutre, content, peur,
   colère, triste, choqué (`definirEmotion`).
-- Coiffures et casquettes arrondies, jamais sur les yeux.
+- Coiffures et casquettes carrées, jamais sur les yeux.
 - Vêtements détaillés dessinés en canvas : cordons, poche,
   motifs originaux, costume et cravate, badge, tablier, etc.
   Chaque personnage reconnaissable, toujours le même à chaque épisode.
 - Beaucoup de voisins : mamie, policier, docteure, prof,
   enfant, boulangère. Chacun avec son métier visible.
-- Ville : maisons colorées à bardage, façade tournée vers la route,
+- Ville : maisons différenciées (tailles, hauteurs, largeurs et
+  couleurs variées, une grande, une petite...), à bardage,
+  façade tournée vers la route,
   fenêtres à cadre et volets, portes, porches à piliers, toits,
   cheminées, fenêtre ronde du grenier, école, mairie, magasins,
   pizza, hôpital, boulangerie avec enseignes lisibles, rue,
@@ -49,10 +54,11 @@ les personnages, les vêtements exacts ni les histoires des captures.
 - `animerParole` : tête vivante et gestes des mains.
 - `animerIdle` : respiration, regard qui bouge.
 - `animerPointer`, `animerSaluer`, `animerSauter`, `animerDanser`.
-- Pieds au sol, personnages grands et en entier dans le cadre,
-  jamais coupés par les bords, jamais les uns à travers les autres.
+- Pieds au sol, personnages très grands dans le cadre, ils le
+  remplissent comme les références, les 3 principaux lisibles,
+  jamais les uns à travers les autres.
 - Caméra qui bouge doucement devant les visages, jamais fixe
-  longtemps, assez reculée pour voir la ville derrière.
+  longtemps, ville visible derrière les personnages.
 
 ## Méthode obligatoire, dans cet ordre
 1. Propose 5 idées fortes : règle choc, injustice, chiffre,
@@ -61,7 +67,7 @@ les personnages, les vêtements exacts ni les histoires des captures.
 3. Scénario détaillé en paragraphes normaux, lisible.
 4. Validation : Je valide / Je ne valide pas. Rien avant le oui.
    (Exception : quand Julo autorise explicitement un lot sans
-   validation, comme le lot qualité v10 du 2026-12-26.)
+   validation, comme les lots qualité v10 et v11 du 2026-12-26.)
 5. Choix de la voix : voix générée ici, ou texte pour ElevenLabs.
 6. Storyboard : 1 image par plan, vérifiée avant le rendu.
 7. Rendu avec moteur.js, personnages.js, ville.js, camera.js.

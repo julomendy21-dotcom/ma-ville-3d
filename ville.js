@@ -1,9 +1,9 @@
-// ville.js v10 - Ma Ville 3D
+// ville.js v11 - Ma Ville 3D
 // Ville jouet style Brookhaven : maisons à bardage tournées vers la route,
 // porches, volets, nuages gonflés, voitures arrondies, lumière chaude.
 
 import * as THREE from 'three';
-import { blocArrondi } from './personnages.js?v=10';
+import { blocArrondi } from './personnages.js?v=11';
 
 const materiau = (couleur, rugosite = 0.72) =>
   new THREE.MeshStandardMaterial({ color: couleur, roughness: rugosite, metalness: 0 });
@@ -382,21 +382,32 @@ export function creerVille(scene) {
     for (let x = -4.4; x <= 4.41; x += 1.75) ville.add(bloc(1.15, 0.05, 3.4, 0xffffff, x, 0.15, pz, 0.7));
   }
 
-  // Maisons colorées, façade tournée vers la route
+  // Maisons différenciées (v11) : tailles, hauteurs, largeurs et
+  // couleurs variées d'une maison à l'autre, façade vers la route.
+  // [x, z, couleur, toit, volets, échelleLargeur, échelleHauteur, échelleProfondeur]
   const maisons = [
-    // [x, z, couleur, toit, volets]
-    [-15.5, -46, 0xffd23f, 0xb8452e, 0x2e3440], [15.5, -46, 0x9fd8f7, 0x33549e, 0xffffff],
-    [-15.5, -34, 0xffb3d9, 0x8e3a6e, 0xffffff], [15.5, -22, 0xb8e6a0, 0x2e7d32, 0x5a3a22],
-    [-15.5, -22, 0xffe0b3, 0xcc5500, 0x7a4a26], [15.5, 2, 0xd9c2ff, 0x5e35b1, 0xffffff],
-    [-15.5, 14, 0xa8ecdf, 0x00796b, 0xffffff], [15.5, 26, 0xffe082, 0xd84315, 0x2e3440],
-    [-15.5, 38, 0xffc4b8, 0xa63a2e, 0xffffff], [15.5, 50, 0xb3e5c8, 0x1e6e4e, 0x5a3a22],
-    [-15.5, 62, 0xcfe4ff, 0x33549e, 0xffffff], [15.5, 74, 0xffe9a8, 0xb8452e, 0x2e3440],
-    [-15.5, -70, 0xd9f2c2, 0x2e7d32, 0xffffff], [15.5, -70, 0xffd1dc, 0x8e3a6e, 0xffffff],
+    [-15.5, -46, 0xffd23f, 0xb8452e, 0x2e3440, 1.12, 1.18, 1.05], // grande jaune haute
+    [15.5, -46, 0x7fc4e8, 0x33549e, 0xffffff, 0.88, 0.78, 0.9],    // petite bleue basse
+    [-15.5, -34, 0xff9ecb, 0x8e3a6e, 0xffffff, 1.0, 1.0, 1.0],
+    [15.5, -22, 0xa8d86a, 0x2e7d32, 0x5a3a22, 1.18, 0.92, 1.1],    // large verte
+    [-15.5, -22, 0xff8c42, 0x8a3b12, 0xffffff, 0.92, 1.22, 0.95],  // orange étroite et haute
+    [15.5, 2, 0xc9a0ff, 0x5e35b1, 0xffffff, 1.05, 1.08, 1.0],
+    [-15.5, 14, 0x5fd4c4, 0x00796b, 0xffffff, 1.15, 0.85, 1.08],   // turquoise large et basse
+    [15.5, 26, 0xfff3d6, 0xd84315, 0x2e3440, 0.95, 1.15, 0.98],    // crème haute
+    [-15.5, 38, 0xe85d4a, 0x6e2418, 0xffffff, 1.08, 0.95, 1.02],   // rouge brique
+    [15.5, 50, 0x8fe3b0, 0x1e6e4e, 0x5a3a22, 0.9, 0.82, 0.92],     // petite menthe
+    [-15.5, 62, 0xa8c8ff, 0x2a3f7d, 0xffffff, 1.14, 1.12, 1.06],   // grande bleue
+    [15.5, 74, 0xffe082, 0xb8452e, 0x2e3440, 1.0, 0.9, 1.0],
+    [-15.5, -70, 0xd9f2c2, 0x2e7d32, 0xffffff, 0.94, 1.05, 0.96],
+    [15.5, -70, 0xffb3c8, 0x8e3a6e, 0xffffff, 1.1, 1.0, 1.04],
   ];
-  for (const [x, z, c, t, v] of maisons) {
+  for (const [x, z, c, t, v, sx, sy, sz] of maisons) {
     const m = maison(c, t, v);
-    m.position.set(x, 0, z);
+    // Reculer les maisons profondes pour que le porche reste hors trottoir
+    const xAjuste = Math.sign(x) * (9.7 + 6.1 * sz);
+    m.position.set(xAjuste, 0, z);
     m.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; // façade vers la route
+    m.scale.set(sx, sy, sz);
     ville.add(m);
     // Allée devant la maison
     const allee = bloc(5.6, 0.1, 2.4, 0xe3e8ec, x < 0 ? -10.6 : 10.6, 0.06, z, 0.85);
@@ -412,12 +423,15 @@ export function creerVille(scene) {
     [-16, 26, 'HÔPITAL', 0xffffff, '#d81f5a', '#ff7aa8'],
     [16, 62, 'BOULANGERIE', 0xfff3d6, '#b97a26', '#e8a94b'],
   ];
-  for (const [x, z, nom, c, ens, auv] of speciaux) {
+  const echellesSpeciaux = [1.08, 1.16, 0.94, 0.9, 1.12, 0.96];
+  speciaux.forEach(([x, z, nom, c, ens, auv], i) => {
     const b = batimentSpecial(nom, c, ens, auv);
-    b.position.set(x, 0, z);
+    const e = echellesSpeciaux[i % echellesSpeciaux.length];
+    b.position.set(Math.sign(x) * (10.4 + 6.2 * e), 0, z);
     b.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2;
+    b.scale.set(e, e * (i % 2 ? 0.94 : 1.06), e);
     ville.add(b);
-  }
+  });
 
   // Voitures (animées depuis index.html via userData)
   const voitures = [];

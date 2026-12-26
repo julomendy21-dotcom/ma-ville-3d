@@ -4,11 +4,12 @@ Vidéos blocs 3D style Roblox, vertical 9:16, 1080x1920.
 
 Vrai moteur three.js seulement.
 
-Version v10 (2026-12-26) : personnages aux coins arrondis,
-visages et vêtements détaillés, ville à bardage avec porches,
-voitures et foule en circulation, caméra reculée, lumière chaude.
+Version v11 (2026-12-26) : vrais blocs carrés, bras très épais
+et carrés, personnages plus grands dans le cadre, maisons
+différenciées en tailles et couleurs, ville à bardage avec
+porches, voitures et foule en circulation, lumière chaude.
 
-Site : https://julomendy21-dotcom.github.io/ma-ville-3d/?v=10
+Site : https://julomendy21-dotcom.github.io/ma-ville-3d/?v=11
 
 ## Fichiers
 

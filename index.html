@@ -39,13 +39,13 @@
 <div id="soustitre"></div>
 
 <script type="module">
-import { creerMoteur, rendre } from './moteur.js?v=10';
+import { creerMoteur, rendre } from './moteur.js?v=11';
 import {
   principal, heros, maire, voisins,
   animerMarche, animerParole, animerIdle, animerPointer, animerDanser,
-} from './personnages.js?v=10';
-import { creerVille } from './ville.js?v=10';
-import { regarderPersonnage } from './camera.js?v=10';
+} from './personnages.js?v=11';
+import { creerVille } from './ville.js?v=11';
+import { regarderPersonnage } from './camera.js?v=11';
 
 const canvas = document.getElementById('ecran');
 const { renderer, scene, camera } = creerMoteur(canvas);
@@ -53,9 +53,9 @@ const { renderer, scene, camera } = creerMoteur(canvas);
 const ville = creerVille(scene);
 
 // Les 3 personnages principaux, en entier dans le cadre, ville derrière
-const p1 = principal('content'); p1.position.set(0, 0.12, 1.7);
-const p2 = heros('content');     p2.position.set(-2.15, 0.12, 0.1); p2.rotation.y = 0.16;
-const p3 = maire('colere');      p3.position.set(2.15, 0.12, 0.1);  p3.rotation.y = -0.16;
+const p1 = principal('content'); p1.position.set(0, 0.12, 2.2); p1.scale.setScalar(1.18);
+const p2 = heros('content');     p2.position.set(-2.05, 0.12, -0.6); p2.rotation.y = 0.16;
+const p3 = maire('colere');      p3.position.set(2.05, 0.12, -0.6);  p3.rotation.y = -0.16;
 for (const p of [p1, p2, p3]) p.userData.baseY = 0.12;
 scene.add(p1, p2, p3);
 
@@ -119,10 +119,11 @@ function boucle() {
     if (n.position.x > 62) n.position.x = -62;
   });
 
-  // Caméra reculée : 3 personnages en entier + ville, balancement doux
+  // Caméra plus proche (v11) : personnages grands, ils remplissent
+  // le cadre comme les références, les 3 restent lisibles, ville derrière
   regarderPersonnage(camera, p1, temps, {
-    distance: 15.6, hauteur: 5.0, vitesseRotation: 0.3,
-    amplitude: 0.18, hauteurRegard: 2.0,
+    distance: 11.2, hauteur: 4.3, vitesseRotation: 0.3,
+    amplitude: 0.1, hauteurRegard: 2.3,
   });
   rendre(renderer, scene, camera);
 
