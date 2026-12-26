@@ -477,8 +477,9 @@ export function creerPersonnage(o = {}) {
 }
 
 // ---------- Principal v17 : physique trapu (photo Julo) ----------
-// Visage EXACTEMENT comme la photo : sourcils noirs épais penchés vers
-// le centre (air fâché), yeux noirs dessous, petite bouche droite.
+// v18 (correction Julo) : la photo servait au PHYSIQUE seulement.
+// Le principal est le héros, PAS fâché : sourcils droits, yeux noirs
+// normaux au regard déterminé, petit sourire confiant, peau claire.
 // Plan visage = tête 1,10 x 0,95, centre y2,40. Canvas 512x442 :
 // sourcils y2,58 -> 137 ; yeux y2,42 x=-0,20/+0,20 -> 163/349, 212 ;
 // bouche y2,12 -> 351.
@@ -486,18 +487,18 @@ function textureVisageTrapu() {
   return textureCanvas(512, 442, (g) => {
     g.clearRect(0, 0, 512, 442);
     g.strokeStyle = '#141414'; g.lineCap = 'round';
-    // Sourcils épais penchés vers le centre
-    g.lineWidth = 22;
-    g.beginPath(); g.moveTo(104, 116); g.lineTo(208, 150); g.stroke();
-    g.beginPath(); g.moveTo(408, 116); g.lineTo(304, 150); g.stroke();
+    // Sourcils droits, pas penchés (héros déterminé, pas fâché)
+    g.lineWidth = 20;
+    g.beginPath(); g.moveTo(108, 132); g.lineTo(214, 132); g.stroke();
+    g.beginPath(); g.moveTo(404, 132); g.lineTo(298, 132); g.stroke();
     // Yeux noirs sous les sourcils
     g.fillStyle = '#141414';
     for (const x of [163, 349]) {
       g.beginPath(); g.ellipse(x, 212, 24, 34, 0, 0, Math.PI * 2); g.fill();
     }
-    // Petite bouche droite
-    g.lineWidth = 13;
-    g.beginPath(); g.moveTo(221, 351); g.lineTo(291, 351); g.stroke();
+    // Petit sourire confiant, bouche relevée
+    g.lineWidth = 14;
+    g.beginPath(); g.arc(256, 322, 52, Math.PI * 0.18, Math.PI * 0.82); g.stroke();
   });
 }
 
