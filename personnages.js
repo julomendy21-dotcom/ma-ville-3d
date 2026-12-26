@@ -94,7 +94,11 @@ function normaliserExpression(e) {
 export function creerPersonnage(o = {}) {
   const p = new THREE.Group();
   const c = new THREE.Group();
-  c.scale.setScalar(0.42);
+  // v23 : mesures internes exactes de la reference (tete 1.77x1.5x1.7,
+  // torse 2.7x2.85x1.4, bras 1.22x2.55 + main 0.38, jambes 1.3x2.6x1.3),
+  // mais echelle interne 0.50 au lieu de 0.42 : a 0.42 les personnages
+  // paraissaient trop courts/petits a l'ecran. Proportions inchangees.
+  c.scale.setScalar(0.50);
   p.add(c);
   const peau = o.peau ?? CLAIR;
   const haut = o.haut ?? ROUGE;
@@ -226,7 +230,10 @@ export const FICHES = {
   voisin6:  { haut: 0x6cc81c, pantalon: 0x2b4568, peau: MAT, chaussures: BLANC },
   mechant:  { haut: 0x1c1c1c, expression: 'fache' },
   policier: { age: 'adulte', haut: 0x123c9c, casquette: 0x123c9c, police: true, capuche: false, chaussures: NOIR },
-  principal:{ haut: ROUGE, casquette: ROUGE, expression: 'heros' },
+  // Principal : hoodie, pantalon et casquette rouges, peau claire, heros.
+  // Pantalon rouge un peu plus fonce que le hoodie pour que les longues
+  // jambes se lisent (rouge sur rouge identique les faisait paraitre courtes).
+  principal:{ haut: ROUGE, pantalon: 0xc1271f, peau: CLAIR, casquette: ROUGE, expression: 'heros' },
   docteur:  { age: 'adulte', haut: BLANC, docteur: true, capuche: false },
   maire:    { age: 'adulte', haut: 0x1a1a1a, peau: MAT, costume: true, capuche: false, chaussures: NOIR },
   voisine4: { haut: 0xf4606c, pantalon: BLANC, cheveux: 0xf2c14e, cheveuxLongs: true },

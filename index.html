@@ -39,13 +39,13 @@
 <div id="soustitre"></div>
 
 <script type="module">
-import { creerMoteur, rendre } from './moteur.js?v=22';
+import { creerMoteur, rendre } from './moteur.js?v=23';
 import {
   principal, heros, maire, voisins,
   animerMarche, animerParole, animerIdle, animerPointer, animerDanser,
-} from './personnages.js?v=22';
-import { creerVille } from './ville.js?v=22';
-import { regarderPersonnage } from './camera.js?v=22';
+} from './personnages.js?v=23';
+import { creerVille } from './ville.js?v=23';
+import { regarderPersonnage } from './camera.js?v=23';
 
 const canvas = document.getElementById('ecran');
 const { renderer, scene, camera } = creerMoteur(canvas);
