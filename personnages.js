@@ -1,5 +1,5 @@
-// personnages.js v3 - Ma Ville 3D
-// Proportions Roblox Brookhaven : torse large, bras épais, visage simple
+// personnages.js v3.1 - Ma Ville 3D
+// Proportions Roblox, visage corrigé
 
 import * as THREE from 'three';
 
@@ -14,31 +14,29 @@ function bloc(l, h, p, couleur, x, y, z) {
   return m;
 }
 
-function visage(emotion = 'neutre') {
+function visage(emotion, peau) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
   const g = c.getContext('2d');
-  g.clearRect(0, 0, 256, 256);
+  g.fillStyle = '#' + peau.toString(16).padStart(6, '0');
+  g.fillRect(0, 0, 256, 256);
   g.fillStyle = '#111111';
-  // Yeux simples, comme Roblox
   for (const x of [88, 168]) {
-    g.beginPath(); g.ellipse(x, 108, 11, 20, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x, 115, 11, 20, 0, 0, Math.PI * 2); g.fill();
   }
   g.strokeStyle = '#111111'; g.lineCap = 'round';
-  // Sourcils seulement si émotion forte
   if (emotion === 'colere' || emotion === 'peur' || emotion === 'triste') {
     g.lineWidth = 10; g.beginPath();
-    if (emotion === 'colere') { g.moveTo(62, 62); g.lineTo(110, 84); g.moveTo(194, 62); g.lineTo(146, 84); }
-    if (emotion === 'peur') { g.moveTo(62, 72); g.lineTo(110, 58); g.moveTo(194, 72); g.lineTo(146, 58); }
-    if (emotion === 'triste') { g.moveTo(62, 84); g.lineTo(110, 64); g.moveTo(194, 84); g.lineTo(146, 64); }
+    if (emotion === 'colere') { g.moveTo(62, 66); g.lineTo(110, 88); g.moveTo(194, 66); g.lineTo(146, 88); }
+    if (emotion === 'peur') { g.moveTo(62, 76); g.lineTo(110, 62); g.moveTo(194, 76); g.lineTo(146, 62); }
+    if (emotion === 'triste') { g.moveTo(62, 88); g.lineTo(110, 68); g.moveTo(194, 88); g.lineTo(146, 68); }
     g.stroke();
   }
-  // Bouche simple
   g.lineWidth = 11; g.beginPath();
-  if (emotion === 'content' || emotion === 'neutre') g.arc(128, 150, 34, 0.2 * Math.PI, 0.8 * Math.PI);
-  else if (emotion === 'triste') g.arc(128, 205, 30, 1.15 * Math.PI, 1.85 * Math.PI);
-  else if (emotion === 'peur' || emotion === 'choque') { g.ellipse(128, 182, 17, 24, 0, 0, Math.PI * 2); g.fill(); }
-  else if (emotion === 'colere') { g.moveTo(98, 190); g.lineTo(158, 180); }
+  if (emotion === 'content' || emotion === 'neutre') g.arc(128, 155, 34, 0.2 * Math.PI, 0.8 * Math.PI);
+  else if (emotion === 'triste') g.arc(128, 208, 30, 1.15 * Math.PI, 1.85 * Math.PI);
+  else if (emotion === 'peur' || emotion === 'choque') { g.ellipse(128, 185, 17, 24, 0, 0, Math.PI * 2); g.fill(); }
+  else if (emotion === 'colere') { g.moveTo(98, 192); g.lineTo(158, 182); }
   g.stroke();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -51,11 +49,8 @@ export function creerPersonnage(o = {}) {
           accessoire = null, coiffure = 'court' } = o;
   const perso = new THREE.Group();
 
-  // Tête
   const matPeau = new THREE.MeshStandardMaterial({ color: peau, roughness: 0.55 });
-  const matVisage = new THREE.MeshStandardMaterial({
-    color: peau, map: visage(emotion), transparent: true, roughness: 0.55
-  });
+  const matVisage = new THREE.MeshStandardMaterial({ map: visage(emotion, peau), roughness: 0.55 });
   const tete = new THREE.Mesh(
     new THREE.BoxGeometry(1.15, 1.15, 1.15),
     [matPeau, matPeau, matPeau, matPeau, matVisage, matPeau]
@@ -63,27 +58,22 @@ export function creerPersonnage(o = {}) {
   tete.position.y = 3.05; tete.castShadow = true;
   perso.add(tete);
 
-  // Cheveux
   if (coiffure === 'long') {
-    perso.add(bloc(1.28, 0.4, 1.28, cheveux, 0, 3.72, 0));
+    perso.add(bloc(1.28, 0.35, 1.28, cheveux, 0, 3.78, 0));
     perso.add(bloc(1.28, 1.9, 0.35, cheveux, 0, 2.85, -0.5));
-    perso.add(bloc(0.32, 1.5, 0.9, cheveux, -0.62, 2.95, 0.1));
-    perso.add(bloc(0.32, 1.5, 0.9, cheveux, 0.62, 2.95, 0.1));
-    perso.add(bloc(1.28, 0.35, 0.3, cheveux, 0, 3.45, 0.5));
+    perso.add(bloc(0.3, 1.5, 0.9, cheveux, -0.63, 2.95, 0.05));
+    perso.add(bloc(0.3, 1.5, 0.9, cheveux, 0.63, 2.95, 0.05));
   } else if (coiffure === 'chignon') {
-    perso.add(bloc(1.28, 0.4, 1.28, cheveux, 0, 3.72, 0));
-    perso.add(bloc(0.6, 0.55, 0.6, cheveux, 0, 4.05, -0.2));
+    perso.add(bloc(1.28, 0.35, 1.28, cheveux, 0, 3.78, 0));
+    perso.add(bloc(0.6, 0.55, 0.6, cheveux, 0, 4.1, -0.2));
   } else {
-    perso.add(bloc(1.28, 0.42, 1.28, cheveux, 0, 3.72, 0));
-    perso.add(bloc(1.28, 0.5, 0.3, cheveux, 0, 3.45, -0.5));
-    perso.add(bloc(0.6, 0.3, 0.3, cheveux, -0.3, 3.5, 0.52));
+    perso.add(bloc(1.28, 0.38, 1.28, cheveux, 0, 3.78, -0.04));
+    perso.add(bloc(1.28, 0.55, 0.28, cheveux, 0, 3.5, -0.52));
   }
 
-  // Torse large, comme Roblox
   perso.add(bloc(1.65, 1.45, 0.85, haut, 0, 1.78, 0));
-  perso.add(bloc(1.65, 0.22, 0.87, bas, 0, 1.12, 0)); // ceinture
+  perso.add(bloc(1.65, 0.22, 0.87, bas, 0, 1.12, 0));
 
-  // Bras épais
   const brasG = new THREE.Group(); brasG.position.set(-1.12, 2.42, 0);
   brasG.add(bloc(0.58, 1.05, 0.58, haut, 0, -0.45, 0));
   brasG.add(bloc(0.58, 0.45, 0.58, peau, 0, -1.18, 0));
@@ -91,17 +81,15 @@ export function creerPersonnage(o = {}) {
   brasD.add(bloc(0.58, 1.05, 0.58, haut, 0, -0.45, 0));
   brasD.add(bloc(0.58, 0.45, 0.58, peau, 0, -1.18, 0));
 
-  // Jambes épaisses
   const jambeG = new THREE.Group(); jambeG.position.set(-0.42, 1.02, 0);
   jambeG.add(bloc(0.72, 0.95, 0.72, bas, 0, -0.45, 0));
-  jambeG.add(bloc(0.74, 0.2, 0.9, 0xffffff, 0, -0.95, 0.08));
+  jambeG.add(bloc(0.74, 0.18, 0.82, 0xffffff, 0, -0.95, 0.05));
   const jambeD = new THREE.Group(); jambeD.position.set(0.42, 1.02, 0);
   jambeD.add(bloc(0.72, 0.95, 0.72, bas, 0, -0.45, 0));
-  jambeD.add(bloc(0.74, 0.2, 0.9, 0xffffff, 0, -0.95, 0.08));
+  jambeD.add(bloc(0.74, 0.18, 0.82, 0xffffff, 0, -0.95, 0.05));
 
   perso.add(brasG, brasD, jambeG, jambeD);
 
-  // Accessoires
   if (accessoire === 'capuche') {
     perso.add(bloc(1.35, 1.0, 0.35, haut, 0, 3.15, -0.68));
     perso.add(bloc(0.85, 0.4, 0.1, 0xb81515, 0, 1.4, 0.46));
@@ -109,8 +97,8 @@ export function creerPersonnage(o = {}) {
     perso.add(bloc(0.09, 0.5, 0.06, 0xffffff, 0.2, 2.1, 0.46));
   }
   if (accessoire === 'casquette') {
-    perso.add(bloc(1.3, 0.35, 1.3, 0x1144cc, 0, 3.85, 0));
-    perso.add(bloc(1.0, 0.12, 0.65, 0x1144cc, 0, 3.7, 0.85));
+    perso.add(bloc(1.3, 0.35, 1.3, 0x1144cc, 0, 3.9, 0));
+    perso.add(bloc(1.0, 0.12, 0.65, 0x1144cc, 0, 3.75, 0.85));
   }
   if (accessoire === 'maire') {
     perso.add(bloc(0.65, 1.25, 0.08, 0xffffff, 0, 1.85, 0.45));
@@ -118,8 +106,8 @@ export function creerPersonnage(o = {}) {
     perso.add(bloc(0.34, 0.34, 0.11, 0xe02020, 0, 2.38, 0.48));
   }
   if (accessoire === 'policier') {
-    perso.add(bloc(1.3, 0.38, 1.3, 0x0a1e5e, 0, 3.85, 0));
-    perso.add(bloc(1.0, 0.12, 0.6, 0x0a1e5e, 0, 3.68, 0.82));
+    perso.add(bloc(1.3, 0.38, 1.3, 0x0a1e5e, 0, 3.9, 0));
+    perso.add(bloc(1.0, 0.12, 0.6, 0x0a1e5e, 0, 3.73, 0.82));
     perso.add(bloc(0.34, 0.34, 0.08, 0xffcc00, -0.45, 2.15, 0.46));
   }
   if (accessoire === 'docteur') {
