@@ -37,7 +37,7 @@
 
 <script type="module">
 import { creerMoteur, rendre } from './moteur.js';
-import { principal, heros, maire, animerMarche, animerParole } from './personnages.js';
+import { principal, heros, maire, voisins, animerMarche, animerParole } from './personnages.js';
 import { creerVille } from './ville.js';
 import { regarderPersonnage } from './camera.js';
 
@@ -46,10 +46,22 @@ const { renderer, scene, camera } = creerMoteur(canvas);
 
 creerVille(scene);
 
-const p1 = principal(); p1.position.set(0, 0, 0);
-const p2 = heros();     p2.position.set(-2.5, 0, -2);
-const p3 = maire();     p3.position.set(2.5, 0, -2);
+const p1 = principal('content'); p1.position.set(0, 0, 2);
+const p2 = heros('content');     p2.position.set(-2.6, 0, 0);
+const p3 = maire('colere');      p3.position.set(2.6, 0, 0);
 scene.add(p1, p2, p3);
+
+// Foule de voisins sur les trottoirs
+const foule = voisins();
+const places = [
+  [-6.8, -8], [6.8, -6], [-6.8, 10], [6.8, 12],
+  [-6.8, -20], [6.8, 24], [-6.8, 30], [6.8, -18]
+];
+foule.forEach((v, i) => {
+  v.position.set(places[i][0], 0, places[i][1]);
+  v.rotation.y = places[i][0] < 0 ? Math.PI / 2.4 : -Math.PI / 2.4;
+  scene.add(v);
+});
 
 const debut = performance.now();
 
@@ -59,9 +71,10 @@ function boucle() {
 
   animerParole(p1, temps);
   animerMarche(p2, temps);
-  p2.position.z = -2 + Math.sin(temps * 0.5) * 2;
+  p2.position.z = Math.sin(temps * 0.5) * 1.6;
+  foule.forEach((v, i) => animerMarche(v, temps + i, 5));
 
-  regarderPersonnage(camera, p1, temps);
+  regarderPersonnage(camera, p1, temps, { distance: 8, hauteur: 3.2, vitesseRotation: 0.18 });
   rendre(renderer, scene, camera);
 }
 boucle();
