@@ -3,7 +3,7 @@
 // porches, volets, nuages gonflés, voitures arrondies, lumière chaude.
 
 import * as THREE from 'three';
-import { blocArrondi } from './personnages.js?v=11';
+import { blocArrondi } from './personnages.js?v=12';
 
 const materiau = (couleur, rugosite = 0.72) =>
   new THREE.MeshStandardMaterial({ color: couleur, roughness: rugosite, metalness: 0 });

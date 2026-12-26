@@ -1,6 +1,6 @@
-// personnages.js v11 - Ma Ville 3D
-// Vrais blocs carrés style Roblox : coins à peine adoucis, bras très
-// épais et carrés, grandes mains carrées, physique massif lisible.
+// personnages.js v12 - Ma Ville 3D
+// Corps en vrais blocs carrés, mais bras réduits comme les références
+// et tête arrondie et douce (correction demandée par Julo).
 // visages simples et propres, vêtements détaillés dessinés en canvas.
 // Personnages originaux de Julo, jamais copiés des références.
 
@@ -25,6 +25,26 @@ export function blocArrondi(l, h, p, couleur, rayon = 0.12, rugosite = 0.5) {
   const geo = new THREE.ExtrudeGeometry(forme, {
     depth: Math.max(p - 2 * r, 0.01), bevelEnabled: true,
     bevelThickness: r, bevelSize: r * 0.92, bevelSegments: 3, curveSegments: 6,
+  });
+  geo.center();
+  const m = new THREE.Mesh(geo, materiau(couleur, rugosite));
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+// Bloc très arrondi (tête douce comme les références, coins largement adoucis).
+function blocTresArrondi(l, h, p, couleur, rayon = 0.34, rugosite = 0.45) {
+  const r = Math.min(rayon, l / 2 - 0.01, h / 2 - 0.01, p / 2 - 0.01);
+  const forme = new THREE.Shape();
+  const x = -l / 2 + r, y = -h / 2 + r, w = l - 2 * r, hh = h - 2 * r;
+  forme.moveTo(x + r, y);
+  forme.lineTo(x + w - r, y); forme.quadraticCurveTo(x + w, y, x + w, y + r);
+  forme.lineTo(x + w, y + hh - r); forme.quadraticCurveTo(x + w, y + hh, x + w - r, y + hh);
+  forme.lineTo(x + r, y + hh); forme.quadraticCurveTo(x, y + hh, x, y + hh - r);
+  forme.lineTo(x, y + r); forme.quadraticCurveTo(x, y, x + r, y);
+  const geo = new THREE.ExtrudeGeometry(forme, {
+    depth: Math.max(p - 2 * r, 0.01), bevelEnabled: true,
+    bevelThickness: r, bevelSize: r * 0.92, bevelSegments: 6, curveSegments: 14,
   });
   geo.center();
   const m = new THREE.Mesh(geo, materiau(couleur, rugosite));
@@ -227,32 +247,32 @@ function textureTorse(type, couleur) {
 function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
   const yTete = 0; // groupe centré sur la tête (hauteur 1.18)
   if (style === 'long') {
-    const dessus = blocArrondi(1.46, 0.44, 1.36, cheveux, 0.1); dessus.position.set(0, yTete + 0.52, -0.03);
+    const dessus = blocTresArrondi(1.44, 0.46, 1.34, cheveux, 0.22); dessus.position.set(0, yTete + 0.52, -0.03);
     const dos = blocArrondi(1.42, 2.05, 0.36, cheveux, 0.1); dos.position.set(0, yTete - 0.42, -0.55);
     const coteG = blocArrondi(0.34, 1.55, 1.0, cheveux, 0.08); coteG.position.set(-0.7, yTete - 0.28, 0.02);
     const coteD = coteG.clone(); coteD.position.x = 0.7;
     const frange = blocArrondi(1.4, 0.34, 0.5, cheveux, 0.08); frange.position.set(0, yTete + 0.56, 0.42);
     teteGroupe.add(dessus, dos, coteG, coteD, frange);
   } else if (style === 'chignon') {
-    const dessus = blocArrondi(1.46, 0.44, 1.36, cheveux, 0.1); dessus.position.set(0, yTete + 0.52, -0.03);
+    const dessus = blocTresArrondi(1.44, 0.46, 1.34, cheveux, 0.22); dessus.position.set(0, yTete + 0.52, -0.03);
     const bun = blocArrondi(0.56, 0.52, 0.56, cheveux, 0.12); bun.position.set(0, yTete + 0.9, -0.3);
     teteGroupe.add(dessus, bun);
   } else if (style === 'maire') {
     // Cheveux gris sur les côtés, dessus dégagé : maire reconnaissable
-    const dessus = blocArrondi(1.42, 0.3, 1.1, cheveux, 0.08); dessus.position.set(0, yTete + 0.58, -0.16);
+    const dessus = blocTresArrondi(1.4, 0.32, 1.08, cheveux, 0.16); dessus.position.set(0, yTete + 0.58, -0.16);
     const coteG = blocArrondi(0.3, 0.8, 1.12, cheveux, 0.08); coteG.position.set(-0.68, yTete + 0.16, -0.05);
     const coteD = coteG.clone(); coteD.position.x = 0.68;
     const dos = blocArrondi(1.4, 0.85, 0.32, cheveux, 0.08); dos.position.set(0, yTete + 0.18, -0.58);
     teteGroupe.add(dessus, coteG, coteD, dos);
   } else if (style !== 'aucune') { // court, mèche balayée, jamais sur les yeux
-    const dessus = blocArrondi(1.48, 0.48, 1.38, cheveux, 0.1); dessus.position.set(0, yTete + 0.5, -0.04);
+    const dessus = blocTresArrondi(1.46, 0.5, 1.36, cheveux, 0.24); dessus.position.set(0, yTete + 0.5, -0.04);
     const meche = blocArrondi(1.42, 0.32, 0.55, cheveux, 0.08); meche.position.set(0.05, yTete + 0.58, 0.42); meche.rotation.z = -0.05;
     const dos = blocArrondi(1.42, 0.8, 0.32, cheveux, 0.08); dos.position.set(0, yTete + 0.2, -0.58);
     teteGroupe.add(dessus, meche, dos);
   }
 
   if (accessoire === 'casquette') {
-    const dome = blocArrondi(1.5, 0.52, 1.4, haut, 0.14); dome.position.set(0, yTete + 0.52, -0.03);
+    const dome = blocTresArrondi(1.48, 0.54, 1.38, haut, 0.26); dome.position.set(0, yTete + 0.52, -0.03);
     const visiere = blocArrondi(1.16, 0.14, 0.78, haut, 0.05); visiere.position.set(0, yTete + 0.4, 0.92); visiere.rotation.x = 0.08;
     const bouton = blocArrondi(0.24, 0.16, 0.24, 0xffd23f, 0.05); bouton.position.set(0, yTete + 0.84, -0.03);
     // Étoile jaune sur le devant (motif original)
@@ -274,14 +294,14 @@ function ajouterCoiffure(teteGroupe, style, cheveux, accessoire, haut) {
   }
   if (accessoire === 'capuche') {
     // Capuche baissée derrière la tête + col autour du cou
-    const capuche = blocArrondi(1.5, 1.35, 0.5, haut, 0.12); capuche.position.set(0, yTete - 0.08, -0.68);
+    const capuche = blocTresArrondi(1.48, 1.35, 0.5, haut, 0.24); capuche.position.set(0, yTete - 0.08, -0.68);
     const col = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.17, 12, 24), materiau(haut, 0.55));
     col.rotation.x = Math.PI / 2; col.position.set(0, yTete - 0.62, 0.02);
     col.castShadow = true;
     teteGroupe.add(capuche, col);
   }
   if (accessoire === 'policier') {
-    const dome = blocArrondi(1.5, 0.5, 1.4, 0x0a1e5e, 0.14); dome.position.set(0, yTete + 0.52, -0.03);
+    const dome = blocTresArrondi(1.48, 0.52, 1.38, 0x0a1e5e, 0.26); dome.position.set(0, yTete + 0.52, -0.03);
     const visiere = blocArrondi(1.16, 0.13, 0.72, 0x11131c, 0.05); visiere.position.set(0, yTete + 0.4, 0.9); visiere.rotation.x = 0.08;
     const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.74, 0.2, 24, 1, true), materiau(0xffd23f, 0.45));
     bande.position.set(0, yTete + 0.36, -0.02); bande.scale.z = 0.96;
@@ -302,15 +322,15 @@ export function creerPersonnage(o = {}) {
   // Tête arrondie + visage
   const teteGroupe = new THREE.Group();
   teteGroupe.position.y = 3.54;
-  const tete = blocArrondi(1.36, 1.24, 1.24, peau, 0.1, 0.45);
+  const tete = blocTresArrondi(1.38, 1.26, 1.26, peau, 0.36, 0.45); // tête arrondie et douce
   const visage = new THREE.Mesh(
     new THREE.PlaneGeometry(1.22, 1.22),
     new THREE.MeshStandardMaterial({ map: textureVisage(emotion, peau), transparent: true, roughness: 0.45 })
   );
   visage.position.z = 0.635;
   // Oreilles
-  const oreilleG = blocArrondi(0.16, 0.36, 0.34, peau, 0.06, 0.45); oreilleG.position.set(-0.71, -0.05, 0);
-  const oreilleD = oreilleG.clone(); oreilleD.position.x = 0.71;
+  const oreilleG = blocTresArrondi(0.16, 0.36, 0.34, peau, 0.08, 0.45); oreilleG.position.set(-0.69, -0.05, 0);
+  const oreilleD = oreilleG.clone(); oreilleD.position.x = 0.69;
   teteGroupe.add(tete, visage, oreilleG, oreilleD);
   ajouterCoiffure(teteGroupe, coiffure, cheveux, accessoire, haut);
   perso.add(teteGroupe);
@@ -333,14 +353,14 @@ export function creerPersonnage(o = {}) {
   ceinture.position.y = 1.34;
   perso.add(torseMesh, details, ceinture);
 
-  // Bras épais, épaules rondes, grandes mains carrées
+  // Bras réduits comme les références : manches modérées, mains raisonnables
   const creerBras = (cote) => {
     const bras = new THREE.Group();
-    bras.position.set(cote * 1.24, 2.8, 0);
-    // Épaule carrée massive, grosse manche rectangulaire, grande main carrée
-    const epaule = blocArrondi(0.86, 0.72, 0.92, haut, 0.08, 0.52); epaule.position.set(cote * 0.03, -0.08, 0);
-    const manche = blocArrondi(0.84, 1.14, 0.9, haut, 0.07, 0.52); manche.position.y = -0.66;
-    const main = blocArrondi(0.88, 0.84, 0.9, peau, 0.08, 0.45); main.position.y = -1.58;
+    bras.position.set(cote * 1.13, 2.8, 0);
+    // Épaule, manche rectangulaire modérée et main carrée proportionnées au torse
+    const epaule = blocArrondi(0.62, 0.6, 0.72, haut, 0.08, 0.52); epaule.position.set(cote * 0.02, -0.06, 0);
+    const manche = blocArrondi(0.6, 1.08, 0.68, haut, 0.07, 0.52); manche.position.y = -0.64;
+    const main = blocArrondi(0.62, 0.68, 0.68, peau, 0.08, 0.45); main.position.y = -1.5;
     bras.add(epaule, manche, main);
     bras.rotation.z = cote * 0.05;
     return bras;

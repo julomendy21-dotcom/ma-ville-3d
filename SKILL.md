@@ -94,7 +94,7 @@ les personnages, les vêtements exacts ni les histoires des captures.
 - Ne jamais commencer une vidéo si le look n'est pas validé.
 - Cache téléphone : à CHAQUE modification des fichiers, augmenter
   le numéro de version des imports dans index.html (ex. ?v=10,
-  puis ?v=11...) et donner à Julo le lien du site avec le même
+  puis ?v=12...) et donner à Julo le lien du site avec le même
   paramètre (ex. .../ma-ville-3d/?v=10), sinon son téléphone
   garde les anciens fichiers et le visage peut redevenir rouge.
 - Un fichier à la fois et français simple quand Julo guide
