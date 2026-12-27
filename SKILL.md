@@ -1,123 +1,202 @@
-# Skill Ma Ville 3D
+---
+name: ville-vivante-3d
+description: Décors riches, habits réalistes et colorés, et foule animée pour le projet ma-ville-3d (three.js r128, style Roblox, rendu cinéma). À utiliser pour toute création ou amélioration de la ville, des maisons, des arbres, des personnages ou de leurs vêtements.
+---
 
-Vidéos blocs 3D style Roblox, vertical 9:16, 1080x1920.
-Vrai moteur three.js seulement. Jamais de remplacement plat 2D.
-Si le rendu refuse, réessaie jusqu'à ce que ça marche.
-
-Projet séparé de Julo : ne jamais le mélanger avec ses autres projets.
-
-## Recherche vérifiée : structure des vidéos qui marchent
-1. Première phrase = la règle impossible de la ville,
-   dite comme si c'était normal.
-2. Montrer 2 ou 3 exemples de la règle dans la vie des gens.
-3. Le principal casse la règle, ça empire.
-4. Retournement final : le secret du maire / du profiteur,
-   il paie à la fin.
-5. 1 phrase = 1 plan. Coupe rapide toutes les 2-3 secondes.
-6. La règle toujours visible : panneau, compteur géant,
-   chiffre au-dessus de la tête.
-
-## Look obligatoire (niveau v16, fiche personnage de Julo)
-Références de Julo : style et qualité seulement, jamais copier
-les personnages, les vêtements exacts ni les histoires des captures.
-Exception : le principal suit SA fiche exacte ci-dessous.
-
-### Fiche exacte du principal (Julo, 2026-12-26, image 3 vues)
-Hauteur totale 3,35, sol y=0 (unités fiche, échelle scène x1,55) :
-- Basket : 0,42 x 0,18 x 0,72, centre y 0,09 (blanche, lacets)
-- Jambe : 0,44 x 0,95 x 0,48, centre y 0,65, x = -0,30 et +0,30
-- Torse hoodie : 1,20 x 1,15 x 0,62, centre y 1,68
-- Bras : 0,42 x 1,05 x 0,46, centre y 1,70, x = -0,83 et +0,83
-- Main : 0,38 x 0,22 x 0,42, centre y 1,08
-- Tête : 0,92 x 0,85 x 0,82, centre y 2,72
-- Cheveux : 1,00 x 0,38 x 0,90, centre y 3,16
-- Capuche dos : 0,85 x 0,55 x 0,28, centre y 2,05
-- Yeux : y 2,80, x = -0,18 et +0,18 ; Bouche : y 2,52
-Look : cheveux noirs épais ébouriffés en masse volumineuse
-(mèches pointues propres, dômes/cônes aplatis groupés, jamais de
-dalle ni d'éclatement), grands yeux ovales noirs, petits sourcils,
-sourire simple, hoodie rouge capuche au cou et dans le dos,
-cordons blancs, poche kangourou, bord-côte bas et manches,
-pantalon noir, baskets blanches à lacets. Coins arrondis doux.
-Même système de proportions pour héros, maire et voisins,
-chacun garde son identité.
-- Tête avatar Roblox classique : cylindre simple à 48 segments
-  (v15), face avant propre. INTERDIT pour la tête : extrusion
-  biseautée, lathe, profil ou déformation de sommets — la v14 a
-  produit des têtes « aliens » éclatées en pointes. Coiffure et
-  casquette en dôme demi-sphère qui épouse le dessus de la tête,
-  jamais de dalle plate, jamais de pointes, jamais sur les yeux.
-  Avant chaque envoi sur GitHub : capture locale réelle regardée,
-  têtes propres vérifiées à l'œil, sinon on ne pousse pas.
-- Visage de la fiche : deux grands yeux ovales noirs verticaux,
-  petits sourcils, sourire simple. Jamais de joues roses, de nez
-  dessiné ni de reflets. Émotions : neutre, content, peur,
-  colère, triste, choqué (`definirEmotion`).
-- Vêtements détaillés dessinés en canvas : cordons, poche,
-  motifs originaux, costume et cravate, badge, tablier, etc.
-  Chaque personnage reconnaissable, toujours le même à chaque épisode.
-- Beaucoup de voisins : mamie, policier, docteure, prof,
-  enfant, boulangère. Chacun avec son métier visible.
-- Ville : maisons différenciées (tailles, hauteurs, largeurs et
-  couleurs variées, une grande, une petite...), à bardage,
-  façade tournée vers la route,
-  fenêtres à cadre et volets, portes, porches à piliers, toits,
-  cheminées, fenêtre ronde du grenier, école, mairie, magasins,
-  pizza, hôpital, boulangerie avec enseignes lisibles, rue,
-  trottoirs, passage piéton, herbe verte claire, arbres et
-  buissons arrondis, voitures arrondies qui roulent, lampadaires,
-  nuages gonflés, foule qui circule vraiment sur les trottoirs.
-- Même ville qui revient à chaque épisode, comme une série.
-- Lumière soleil chaude, ciel en dégradé, ombres douces,
-  couleurs jouet saturées, tone mapping propre.
-
-## Mouvements disponibles (personnages.js)
-- `animerMarche` : bras et jambes opposés, rebond, inclinaison.
-- `animerParole` : tête vivante et gestes des mains.
-- `animerIdle` : respiration, regard qui bouge.
-- `animerPointer`, `animerSaluer`, `animerSauter`, `animerDanser`.
-- Pieds au sol, personnages très grands dans le cadre, ils le
-  remplissent comme les références, les 3 principaux lisibles,
-  jamais les uns à travers les autres.
-- Caméra qui bouge doucement devant les visages, jamais fixe
-  longtemps, ville visible derrière les personnages.
-
-## Méthode obligatoire, dans cet ordre
-1. Propose 5 idées fortes : règle choc, injustice, chiffre,
-   émotion, profiteur qui paie à la fin.
-2. L'utilisateur choisit un numéro.
-3. Scénario détaillé en paragraphes normaux, lisible.
-4. Validation : Je valide / Je ne valide pas. Rien avant le oui.
-   (Exception : quand Julo autorise explicitement un lot sans
-   validation, comme les lots qualité v10 et v11 du 2026-12-26.)
-5. Choix de la voix : voix générée ici, ou texte pour ElevenLabs.
-6. Storyboard : 1 image par plan, vérifiée avant le rendu.
-7. Rendu avec moteur.js, personnages.js, ville.js, camera.js.
-8. Sous-titres blancs majuscules, un mot à la fois.
-   Compteurs jaunes géants quand il y a un chiffre.
-9. Histoire complète, jamais coupée, morale + question finale.
-10. Contrôle qualité noté sur 100, défauts écrits honnêtement.
-11. Livraison : vidéo 1080x1920, couverture, description,
-    commentaire épinglé, en blocs copiables séparés.
-12. Toujours dire : heure de début, heure de fin, temps total.
-
-## Les 3 personnages principaux
-- Principal : hoodie rouge, capuche baissée, narrateur, une seule voix.
-- Héros : tenue bleue, casquette bleue à étoile jaune, il agit,
-  casse la règle, sauve.
-- Maire : costume noir, cravate rouge, cheveux gris,
-  il a créé la règle, il cache un secret.
+# Ville vivante 3D
 
 ## Règles
-- Chaque histoire originale, jamais copiée.
-- Caméra qui tourne dans chaque plan, jamais fixe longtemps.
-- Personnages grands, pieds au sol, visages vivants.
-- Ville éclairée, textures partout, foule vivante.
-- Ne jamais commencer une vidéo si le look n'est pas validé.
-- Cache téléphone : à CHAQUE modification des fichiers, augmenter
-  le numéro de version des imports dans index.html (ex. ?v=10,
-  puis ?v=12...) et donner à Julo le lien du site avec le même
-  paramètre (ex. .../ma-ville-3d/?v=10), sinon son téléphone
-  garde les anciens fichiers et le visage peut redevenir rouge.
-- Un fichier à la fois et français simple quand Julo guide
-  lui-même ; modifications directes sur GitHub quand il l'autorise.
+- Ne pas déplacer ni recolorer la ville existante (route, passage piéton, trottoirs, maisons). Ajouter autour.
+- Héros : hoodie, casquette et pantalon rouges, grand sourire. Maire : grand, en blanc, cheveux blancs sur les côtés.
+- Habitants : habits colorés et variés, comme dans une vraie rue (ambiance ouest-africaine et moderne). Pour les remettre en bleu : `HABITANTS_EN_BLEU = true`.
+- Si des photos sont jointes, elles passent avant les couleurs et modèles ci-dessous.
+- Travailler par étapes et montrer chaque étape : habits, foule, maisons, arbres, caméra.
+
+## Garde-robe
+| Habit | Détails à faire |
+| --- | --- |
+| Grand boubou | Long, ample, manches larges, broderie dorée au col, bonnet |
+| Robe en wax | Longue, motifs vifs, foulard noué assorti |
+| Taille basse | Haut ajusté, pagne d'un autre motif, foulard |
+| Kaftan | Tunique longue et pantalon de même couleur, broderie |
+| Maillot de foot | Rayures, numéro, short, baskets |
+| Jean et chemise | Col, boutons, ceinture |
+| Écolier | Uniforme et sac à dos |
+
+Varier aussi : teintes de peau, tailles, coiffures, sacs, bassines portées sur la tête. Ne jamais mettre deux tenues identiques côte à côte.
+
+## Qualité du décor
+- Maisons : toits plats avec terrasse ou tuiles, portes peintes, volets, balcons, linge qui sèche.
+- Arbres : baobab, palmier, manguier, avec le feuillage qui bouge.
+- Rue : boutiques avec enseignes, étals, lampadaires, taxis, charrette, bancs, poubelles.
+- Image : `renderer.outputEncoding = THREE.sRGBEncoding`, `renderer.toneMapping = THREE.ACESFilmicToneMapping`, ombres douces, brume.
+- Téléphone : garder 30 images par seconde, partager les géométries et matières.
+
+## Code de base (decor.js)
+Charger après three.js et après le code de la ville, puis :
+`Decor.peupler(scene, 60);` et, dans la boucle d'animation, `Decor.animer(temps);` (temps en secondes).
+
+```js
+(function () {
+  const HABITANTS_EN_BLEU = false;
+  const geos = {}, mats = {}, marcheurs = [], feuillages = [];
+  const hasard = t => t[Math.floor(Math.random() * t.length)];
+  const WAX = [['#e63946','#ffd23f','#1d3557'], ['#f77f00','#2a9d8f','#ffffff'],
+    ['#8338ec','#ffbe0b','#06d6a0'], ['#d00070','#00a6a6','#ffe066'], ['#006d32','#ffb703','#7f1d1d']];
+  const BLEUS = [['#1d4ed8','#93c5fd','#ffffff'], ['#1e3a8a','#38bdf8','#fbbf24']];
+  const PEAUX = ['#4a2c1d', '#6b3f26', '#8d5a37', '#a9744f'];
+
+  function mat(c) { return mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })); }
+
+  // Tissu wax dessiné sur un canvas
+  function wax(p) {
+    const cle = 'wax' + p.join();
+    if (mats[cle]) return mats[cle];
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d');
+    x.fillStyle = p[0]; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      const cx = i * 32 + 16, cy = j * 32 + 16;
+      [[14, p[1]], [9, p[2]], [4, p[0]]].forEach(([r, col]) => {
+        x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+      });
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return mats[cle] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 });
+  }
+
+  function forme(cle, creer) { return geos[cle] || (geos[cle] = creer()); }
+  function ajout(parent, geo, matiere, x, y, z) {
+    const m = new THREE.Mesh(geo, matiere);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+    parent.add(m); return m;
+  }
+  const bloc = (p, w, h, d, m, x, y, z) =>
+    ajout(p, forme(['b', w, h, d].join(), () => new THREE.BoxGeometry(w, h, d)), m, x, y, z);
+  const cone = (p, r1, r2, h, m, x, y, z, n = 12) =>
+    ajout(p, forme(['c', r1, r2, h, n].join(), () => new THREE.CylinderGeometry(r1, r2, h, n)), m, x, y, z);
+  const boule = (p, r, m, x, y, z) =>
+    ajout(p, forme('s' + r, () => new THREE.SphereGeometry(r, 10, 8)), m, x, y, z);
+
+  function membre(g, x, y, h, l, matiere, bout) {
+    const pivot = new THREE.Group(); pivot.position.set(x, y, 0); g.add(pivot);
+    bloc(pivot, l, h, l, matiere, 0, -h / 2, 0);
+    bloc(pivot, l, 0.14, l + 0.06, bout, 0, -h - 0.05, 0.02);
+    return pivot;
+  }
+
+  // Types : boubou, robe, taillebasse, kaftan, maillot, jean, ecolier, heros, maire
+  function personnage(type) {
+    const g = new THREE.Group(), p = hasard(HABITANTS_EN_BLEU ? BLEUS : WAX);
+    const peau = mat(hasard(PEAUX)), or = mat('#e9b949'), noir = mat('#15100d');
+    let haut = mat(p[0]), bas = mat(p[2]);
+    if (type === 'robe' || type === 'boubou') haut = bas = wax(p);
+    if (type === 'taillebasse') bas = wax(p);
+    if (type === 'kaftan') bas = haut;
+    if (type === 'jean') bas = mat('#2b4c7e');
+    if (type === 'ecolier') { haut = mat(HABITANTS_EN_BLEU ? p[1] : '#f4f1e8'); bas = mat('#1d3557'); }
+    if (type === 'heros') haut = bas = mat('#d62828');
+    if (type === 'maire') haut = bas = mat('#f8f8f5');
+
+    const jambes = [-0.17, 0.17].map(x => membre(g, x, 0.85, 0.75, 0.28, bas, noir));
+    bloc(g, 0.7, 0.8, 0.4, haut, 0, 1.25, 0);
+    const bras = [-0.47, 0.47].map(x => membre(g, x, 1.6, 0.65, 0.22, haut, peau));
+    bloc(g, 0.55, 0.55, 0.5, peau, 0, 1.95, 0);
+    [-0.12, 0.12].forEach(x => bloc(g, 0.07, 0.08, 0.02, noir, x, 2.02, 0.26));
+    bloc(g, 0.22, 0.05, 0.02, mat('#ffffff'), 0, 1.82, 0.26);
+
+    if (type === 'boubou') {
+      cone(g, 0.4, 0.68, 1.45, haut, 0, 0.92, 0);
+      bras.forEach(b => bloc(b, 0.4, 0.45, 0.36, haut, 0, -0.22, 0));
+      bloc(g, 0.26, 0.4, 0.03, or, 0, 1.45, 0.45);
+      cone(g, 0.27, 0.3, 0.22, mat(p[1]), 0, 2.33, 0);
+    } else if (type === 'robe' || type === 'taillebasse') {
+      cone(g, 0.37, 0.52, 0.95, bas, 0, 0.6, 0);
+      boule(g, 0.33, wax(p), 0, 2.32, -0.04).scale.y = 0.7;
+      boule(g, 0.14, wax(p), 0.14, 2.52, 0);
+    } else {
+      if (type === 'kaftan') { cone(g, 0.37, 0.44, 0.7, haut, 0, 0.75, 0); bloc(g, 0.12, 0.6, 0.02, or, 0, 1.3, 0.21); }
+      if (type === 'maillot') [-0.2, 0, 0.2].forEach(x => bloc(g, 0.09, 0.8, 0.01, mat(p[1]), x, 1.25, 0.207));
+      if (type === 'jean') bloc(g, 0.72, 0.1, 0.42, noir, 0, 0.88, 0);
+      if (type === 'ecolier') bloc(g, 0.5, 0.55, 0.24, mat(p[1]), 0, 1.25, -0.33);
+      if (type === 'heros') {
+        cone(g, 0.3, 0.31, 0.16, haut, 0, 2.3, 0); bloc(g, 0.4, 0.05, 0.28, haut, 0, 2.24, 0.34);
+        boule(g, 0.24, haut, 0, 1.66, -0.22);
+      } else if (type === 'maire') {
+        [-0.3, 0.3].forEach(x => bloc(g, 0.08, 0.28, 0.46, mat('#eeeeee'), x, 2.08, -0.02));
+        g.scale.setScalar(1.25);
+      } else bloc(g, 0.58, 0.14, 0.53, noir, 0, 2.28, 0);
+    }
+    g.userData = { jambes, bras, phase: Math.random() * 6 };
+    return g;
+  }
+
+  function baobab(s, x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); s.add(g);
+    cone(g, 0.8, 1.4, 5, mat('#8d6e58'), 0, 2.5, 0);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      feuillages.push(boule(g, 1.2, mat('#4c8c2b'), Math.cos(a) * 1.8, 5.6, Math.sin(a) * 1.8));
+    }
+  }
+  function palmier(s, x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); s.add(g);
+    cone(g, 0.2, 0.35, 6, mat('#9c7a4f'), 0, 3, 0, 8);
+    const tete = new THREE.Group(); tete.position.y = 6; g.add(tete); feuillages.push(tete);
+    for (let i = 0; i < 7; i++) {
+      const f = new THREE.Group(); f.rotation.y = i * Math.PI * 2 / 7; tete.add(f);
+      bloc(f, 0.6, 0.08, 2.8, mat('#2f9e44'), 0, -0.3, 1.3).rotation.x = 0.3;
+    }
+  }
+  function maison(s, x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); s.add(g);
+    g.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const mur = mat(hasard(['#f4a261', '#e9c46a', '#f1faee', '#a8dadc', '#e5989b']));
+    const h = hasard([4, 6, 8]), bois = mat('#1d6f8a');
+    bloc(g, 6, h, 5, mur, 0, h / 2, 0);
+    bloc(g, 6.4, 0.3, 5.4, mat('#b5651d'), 0, h + 0.15, 0);
+    bloc(g, 1.2, 2.1, 0.1, bois, 0, 1.05, 2.55);
+    for (let y = 2.8; y < h; y += 2) [-1.8, 1.8].forEach(a => {
+      bloc(g, 1.1, 1, 0.1, bois, a, y, 2.55);
+      bloc(g, 1.5, 0.12, 0.5, mur, a, y - 0.6, 2.75);
+    });
+  }
+
+  window.Decor = {
+    personnage, baobab, palmier, maison,
+    peupler(scene, nombre = 60) {
+      // Nouveaux quartiers, hors des maisons existantes
+      for (let z = -54; z <= 54; z += 9) if (Math.abs(z) > 30) [-13, 13].forEach(x => maison(scene, x, z));
+      for (let z = -50; z <= 50; z += 12) if (Math.abs(z) > 8) [-22, 22].forEach(x => (Math.random() < 0.5 ? baobab : palmier)(scene, x + (x > 0 ? 12 : -12), z));
+      const types = ['boubou', 'robe', 'taillebasse', 'kaftan', 'maillot', 'jean', 'ecolier'];
+      for (let i = 0; i < nombre; i++) {
+        const o = personnage(types[i % types.length]);
+        const cote = i % 2 ? 1 : -1;
+        o.position.set(cote * (5.6 + Math.random() * 1.2), 0.16, Math.random() * 100 - 50);
+        const sens = Math.random() < 0.5 ? 1 : -1;
+        o.rotation.y = sens > 0 ? 0 : Math.PI;
+        o.userData.vitesse = sens * (0.8 + Math.random() * 0.8);
+        scene.add(o); marcheurs.push(o);
+      }
+      const heros = personnage('heros'); heros.position.set(1, 0.07, 8); scene.add(heros);
+      const maire = personnage('maire'); maire.position.set(-6.2, 0.16, 8); scene.add(maire);
+    },
+    animer(temps) {
+      const dt = Math.min(temps - (this.avant || temps), 0.05); this.avant = temps;
+      marcheurs.forEach(o => {
+        const u = o.userData, a = Math.sin(temps * 6 + u.phase) * 0.5;
+        o.position.z += u.vitesse * dt;
+        if (o.position.z > 52) o.position.z = -52;
+        if (o.position.z < -52) o.position.z = 52;
+        u.jambes[0].rotation.x = a; u.jambes[1].rotation.x = -a;
+        u.bras[0].rotation.x = -a * 0.7; u.bras[1].rotation.x = a * 0.7;
+      });
+      feuillages.forEach((f, i) => f.rotation.z = Math.sin(temps * 1.3 + i) * 0.05);
+    }
+  };
+})();
+```
+
+## Ensuite
+Ajouter voitures, taxis, marché, boutiques, mosquée et école, puis la caméra cinéma (plan drone, travelling, gros plans).

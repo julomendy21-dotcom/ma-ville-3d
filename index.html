@@ -39,18 +39,24 @@
 <div id="soustitre"></div>
 
 <script type="module">
-import { creerMoteur, rendre } from './moteur.js?v=27';
+import { creerMoteur, rendre } from './moteur.js?v=28';
 import {
   principal, heros, maire, voisins,
   animerMarche, animerParole, animerIdle, animerPointer, animerDanser,
-} from './personnages.js?v=27';
-import { creerVille, avancerVoitures } from './ville.js?v=27';
-import { regarderPersonnage } from './camera.js?v=27';
+} from './personnages.js?v=28';
+import { creerVille, avancerVoitures } from './ville.js?v=28';
+import { regarderPersonnage } from './camera.js?v=28';
+import { peupler, animerDecor } from './decor.js?v=28';
 
 const canvas = document.getElementById('ecran');
 const { renderer, scene, camera } = creerMoteur(canvas);
 
 const ville = creerVille(scene);
+
+// Skill « ville-vivante-3d » : grande ville animée ajoutée autour de
+// l'existante — foule en habits colorés sur les trottoirs, maisons et
+// arbres derrière. Héros rouge et maire du site inchangés, aucun doublon.
+const fouleDecor = peupler(scene, 48);
 
 // Les 3 personnages principaux sur le passage piéton (z = 10), en entier
 // dans le cadre, ville derrière. Les voitures s'arrêtent avant eux.
@@ -118,7 +124,8 @@ function boucle() {
 
   // Voitures : elles roulent, mais freinent et s'arrêtent avant les
   // piétons (passage piéton et trottoirs) et avant la voiture devant.
-  avancerVoitures(ville.userData.voitures, [p1, p2, p3, ...foule], dt);
+  animerDecor(temps);
+  avancerVoitures(ville.userData.voitures, [p1, p2, p3, ...foule, ...fouleDecor], dt);
   ville.userData.nuages.forEach((n, i) => {
     n.position.x += dt * (0.35 + i * 0.05);
     if (n.position.x > 62) n.position.x = -62;
